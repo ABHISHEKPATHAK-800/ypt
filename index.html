@@ -8983,7 +8983,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
     });
     const u_name = (uid) => (state.users[uid] && state.users[uid].name) || "The account";
 
-    const PP_UPDATED = "22 November 2026";
+    const PP_UPDATED = "29 November 2026";
     const ppLink = (u, t) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`;
     const ppGo = (id, t) => `<a href="#${id}" data-pp-go="${id}">${t}</a>`;
     const PP_SECTIONS = [
@@ -9040,11 +9040,14 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         <ul><li>The database has Firebase security rules that make access stricter than before. They cannot yet tell one user from another, because login still runs in the browser and not on a server. So some limits, such as "admin only", are still enforced by the app as well as by the rules.</li>
         <li>${DT_PROXY_URL ? "The keys for the AI services are not in the app or the database. They are kept only on a separate relay server, and requests from the app pass through it." : "The keys for the AI services are not written in the app code. They are saved in the group's settings, where only the admin can view, change, export or import them inside the app."}</li>
         <li>Full backups, and restoring them, can only be done by the admin.</li>
-        <li>The login ID of the admin portal is kept in the code only as a hash.</li></ul>
+        <li>The admin password, the admin login ID and your own password are kept only as salted PBKDF2 hashes (600,000 rounds). Older accounts are upgraded the next time they log in.</li>
+        <li>Five wrong passwords lock that login ID for 10 minutes. Only one device can be logged in to an account at a time: a new login signs the old device out.</li>
+        <li>Partner chats are end-to-end encrypted and every chat message is deleted 24 hours after it is sent (${ppGo("pp-5", "Section 5")}). Who talked to whom, and when, is still visible to the database.</li>
+        <li>The PDF viewer and the PDF AI are locked behind a 4-digit password from the admin, because of security weaknesses that are being fixed.</li></ul>
         <p>Planned improvements are proper Firebase Authentication and per-user database rules. Until then, please do not store anything you consider highly sensitive in DuoPrepare.</p>`],
       ["pp-13", "13. Your choices", () => `<p>You can edit or delete your messages, turn notifications and reminders off, use night mode, skip the AI features, clear browser data, ask for your account and data to be deleted from the Account tab in Messages (the admin has to approve it), and ask for a copy of your data through ${ppGo("pp-16", "Section 16")}.</p>
         <p><b>Your rights under Indian law.</b> Under the Digital Personal Data Protection Act, 2023 you can ask to see the personal data we hold about you, to have it corrected or updated, and to have it erased. You can also name another person to act for you if you die or cannot act yourself. A parent or guardian can ask for these things for a child under 18. Write to us through ${ppGo("pp-16", "Section 16")}; we aim to answer within 15 days. If you are not satisfied, you may complain to the Data Protection Board of India once it is operating.</p>`],
-      ["pp-14", "14. Changes to this policy", () => `<p>If the app's data practices change, this page is updated and the date at the top changes. This version was last updated on ${PP_UPDATED}.</p><p><b>What changed on 22 November 2026.</b></p><ul><li>The name changed from DuoTrack to DuoPrepare.</li><li>You now choose your country when you ask for an account, and the app is not offered in Europe or the United States (${ppGo("pp-1", "Section 1")}).</li><li>People under 18 cannot use the sign-up form; the admin creates a limited account for them by email (${ppGo("pp-10", "Section 10")}).</li><li>The private diary is closed for now (${ppGo("pp-17", "Section 17")}).</li><li>AI requests pass through a relay so the API keys stay off your device; only the admin can use API keys and full backups (${ppGo("pp-6", "Section 6")} and ${ppGo("pp-12", "Section 12")}).</li></ul>`],
+      ["pp-14", "14. Changes to this policy", () => `<p>If the app's data practices change, this page is updated and the date at the top changes. This version was last updated on ${PP_UPDATED}.</p><p><b>What changed on 29 November 2026.</b></p><ul><li>Partner chats are now end-to-end encrypted. Chat messages are deleted automatically after 24 hours, and a new study partner starts a new, empty chat (${ppGo("pp-5", "Section 5")} and ${ppGo("pp-11", "Section 11")}).</li><li>Five wrong passwords lock a login ID for 10 minutes, and only one device can be logged in at a time. Passwords are stored with PBKDF2 (${ppGo("pp-12", "Section 12")}).</li><li>The PDF viewer and PDF AI are locked behind a password from the admin (${ppGo("pp-12", "Section 12")}).</li><li>An optional browser extension, Web Time, can show you how long you spend on each website. It saves nothing unless you install it, log in and agree, and the data is encrypted (${ppGo("pp-5", "Section 5")}).</li><li>One account was removed from the app, together with its data.</li></ul><p><b>What changed on 22 November 2026.</b></p><ul><li>The name changed from DuoTrack to DuoPrepare.</li><li>You now choose your country when you ask for an account, and the app is not offered in Europe or the United States (${ppGo("pp-1", "Section 1")}).</li><li>People under 18 cannot use the sign-up form; the admin creates a limited account for them by email (${ppGo("pp-10", "Section 10")}).</li><li>The private diary is closed for now (${ppGo("pp-17", "Section 17")}).</li><li>AI requests pass through a relay so the API keys stay off your device; only the admin can use API keys and full backups (${ppGo("pp-6", "Section 6")} and ${ppGo("pp-12", "Section 12")}).</li></ul>`],
       ["pp-15", "15. Google sign-in and saved login", () => `<p>You can link your Google account to your DuoPrepare account ("save your login with Google"), or sign up through Google. Your ID and password keep working in every case. A time limit applies, explained in 15.2.</p>
         <p><b>15.1 What is stored.</b> Your Google account's random ID (never your Google password), your DuoPrepare ID and the time you linked. For a Google sign-up, the name and email Google provides are also copied into the access request. See ${ppGo("pp-2", "Section 2.8")}.</p>
         <p><b>15.2 The time limit.</b> Every account without a linked Google account sees a reminder with a countdown, 7 days to start with. You can close the reminder while the countdown runs. When it ends, the account is paused until the admin allows it, and linking Google late does not skip that step. The admin can change the length in days, hours and minutes, and the countdown restarts for everyone when it is changed. Nothing is deleted when an account is paused.</p>
@@ -16928,6 +16931,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
           ${window.samAdminCardHtml ? window.samAdminCardHtml() : ""}
           ${window.dtkAdminCardHtml ? window.dtkAdminCardHtml() : ""}
           ${dtPdfAdminCardHtml()}
+          ${dtWtAdminCardHtml()}
           <div class="ap-card">
             <h2>Study time — today</h2>
             <p>Change today's study time for any user. Typing in a subject updates the total; you can also edit the total directly. Only today is changed.</p>
@@ -17511,8 +17515,8 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
        TERMS AND CONDITIONS (added) + CONTACT US CARD (improved)
        - termsAccepted/<userId> = { v, at }   the version of the terms the person ticked. A new version asks again.
        ===================================================================================================================== */
-        const TC_VERSION = "2026-11-22a";
-        const TC_UPDATED = "22 November 2026";
+        const TC_VERSION = "2026-11-29a";
+        const TC_UPDATED = "29 November 2026";
     const termsRef = ref(database, `duotrack/groups/${GROUP_ID}/termsAccepted`);
     var tcAccepted = {}, tcLoaded = false, tcBusy = false;
     const TC_SECTIONS = [
@@ -17526,7 +17530,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       ["tc-8", "8. A prototype, with no guarantees", () => `<p>DuoPrepare is provided as it is. It may change, go offline or lose data, and calls may fail on some networks. Keep your own backup of anything you care about. To the extent the law allows, the admin is not responsible for losses from using DuoPrepare or from its downtime.</p><p>Please do not store anything highly sensitive here. The <a href="#" data-pp="privacy">Privacy Policy</a> explains the security limits of this prototype.</p>`],
       ["tc-9", "9. Privacy", () => `<p>How your data is stored and who can see it is explained in the <a href="#" data-pp="privacy">Privacy Policy</a>. By accepting these terms you confirm that you have read it.</p>`],
       ["tc-10", "10. Ending your use", () => `<p>You can stop using DuoPrepare at any time. To delete your account and data, send a request from the Account tab in Messages, which the admin has to approve. You can also ask through <a href="#" data-pp="contact">Contact us</a>. If your account is paused or closed, you can appeal through <a href="#" data-pp="contact">Contact us</a>.</p>`],
-      ["tc-11", "11. Changes to these terms", () => `<p>If the terms change, the date at the top changes and you will be asked to accept them again the next time you sign in.</p><p><b>What changed on 22 November 2026.</b></p><ul><li>The name changed from DuoTrack to DuoPrepare.</li><li>DuoPrepare is not offered in Europe or the United States, and you now choose your country when you ask for an account (see ${ppGo("tc-2", "Section 2")}).</li><li>People under 18 cannot use the sign-up form. The admin creates a limited account for them by email (Section 2).</li><li>The private diary is closed for now (see the Privacy Policy, Section 17).</li></ul>`],
+      ["tc-11", "11. Changes to these terms", () => `<p>If the terms change, the date at the top changes and you will be asked to accept them again the next time you sign in.</p><p><b>What changed on 29 November 2026.</b></p><ul><li>Partner chats are end-to-end encrypted and all chat messages are deleted after 24 hours (see the Privacy Policy, Sections 5 and 11).</li><li>Five wrong passwords lock a login ID for 10 minutes, and only one device can be logged in to an account at a time (Section 3).</li><li>The PDF viewer and PDF AI are locked behind a password from the admin for now (Section 7).</li><li>There is an optional Web Time browser extension. Install it only on your own computer, and never use it to watch another person without their clear agreement (Section 7).</li></ul><p><b>What changed on 22 November 2026.</b></p><ul><li>The name changed from DuoTrack to DuoPrepare.</li><li>DuoPrepare is not offered in Europe or the United States, and you now choose your country when you ask for an account (see ${ppGo("tc-2", "Section 2")}).</li><li>People under 18 cannot use the sign-up form. The admin creates a limited account for them by email (Section 2).</li><li>The private diary is closed for now (see the Privacy Policy, Section 17).</li></ul>`],
       ["tc-12", "12. Free service, tips and renewals", () => `<p>DuoPrepare is free. There is no subscription, no free trial that turns into a paid plan, and no automatic renewal. DuoPrepare does not store card, UPI or bank details.</p><p><b>Paused for now.</b> "Buy me a coffee" is switched off until DuoPrepare is registered for GST and services. No payments are being taken.</p><p>"Buy me a coffee" is an optional one-time tip paid through your own UPI app. It is voluntary, unlocks nothing, and is not refundable unless it was sent by mistake (write to the admin through <a href="#" data-pp="contact">Contact us</a>).</p><p>If paid plans are ever added, before any payment is taken DuoPrepare will show the price, the billing period, the renewal date and how to cancel, ask you to agree separately, and let you cancel online as easily as you signed up. The Google-link countdown in section 3 is not a paid renewal.</p>`],
       ["tc-13", "13. Copyright and takedowns", () => `<p>Do not upload or share anything you do not have the right to share. To report content that infringes your copyright, or other illegal content, see the <a href="#" data-pp="dmca">Copyright and DMCA page</a>. Accounts that repeatedly infringe copyright are closed.</p><p><b>Open-source fonts.</b> DuoPrepare uses Inter, Anton and JetBrains Mono, which are free under the SIL Open Font License 1.1. Their licence files are kept with the fonts.</p><p><b>Response times.</b> The admin acknowledges a complaint within 24 hours. Content is removed within 36 hours of a valid court order or government notice, and intimate images shared without consent are removed within 24 hours of a complaint. Send complaints through <a href=\"#\" data-pp=\"contact\">Contact us</a>.</p>`],
       ["tc-14", "14. Governing law and where disputes are heard", () => `<p>DuoPrepare is a small project run by one person from Patna, Bihar, India. These terms, and your use of DuoPrepare, are governed by the laws of India. To the extent the law allows, the courts at Patna, Bihar have exclusive jurisdiction over any dispute about DuoPrepare, wherever you live. Rights that the law of your own country gives you and that cannot be waived are not taken away by this section.</p><p>Before going to court, please write to the admin through <a href="#" data-pp="contact">Contact us</a> and allow a reasonable time to fix the problem.</p>`],
@@ -22869,17 +22873,16 @@ function totpAt(keyBytes, counter) {
     function dtDrawBar() {
       const rooms = document.getElementById("dgRooms"); if (!rooms) return;
       let bar = document.getElementById("dtE2eBar");
-      if (!bar) { bar = document.createElement("div"); bar.id = "dtE2eBar"; bar.setAttribute("role", "button"); bar.tabIndex = 0; bar.style.cssText = "font-size:11.5px;line-height:1.3;padding:5px 12px;cursor:pointer;opacity:.9;user-select:none"; rooms.insertAdjacentElement("afterend", bar); bar.addEventListener("click", dtOpenInfo); bar.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dtOpenInfo(); } }); }
-      let t;
+      if (!bar) { bar = document.createElement("div"); bar.id = "dtE2eBar"; bar.setAttribute("role", "button"); bar.tabIndex = 0; rooms.insertAdjacentElement("afterend", bar); bar.addEventListener("click", dtOpenInfo); bar.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); dtOpenInfo(); } }); }
       if (!currentUserId) { bar.hidden = true; return; } bar.hidden = false;
-      const i = dtRoomInfo();
-      if (dgRoom === "global") t = "🌐 Global chat is public, not private. Messages vanish after 24 h.";
+      const i = dtRoomInfo(); let t, cls = "";
+      if (dgRoom === "global") { t = "🌐 Global chat is public, not private. Messages vanish after 24 h."; cls = "pub"; }
       else if (!i) t = "🔒 Pick a study partner to start a private, encrypted chat.";
       else if (!i.pairId) t = "🔒 Setting up secure chat…";
-      else if (!i.bot && dtPinState() === "changed") { t = `⚠ ${i.peerName}'s security key changed. Tap to check.`; bar.style.color = "#c0392b"; }
+      else if (!i.bot && dtPinState() === "changed") { t = `⚠ ${i.peerName}'s security key changed. Tap to check.`; cls = "warn"; }
       else if (!i.bot && !dtPeer.pub && dtPeer.loaded) t = `🔒 Waiting for ${i.peerName} to open the app once to finish setup.`;
       else t = "🔒 End-to-end encrypted · messages vanish after 24 h · tap for details";
-      if (!(i && !i.bot && dtPinState() === "changed" && dgRoom !== "global")) bar.style.color = "";
+      if (bar.className !== cls) bar.className = cls;
       if (bar.textContent !== t) bar.textContent = t;
     }
     async function dtOpenInfo() {
@@ -22976,23 +22979,21 @@ function totpAt(keyBytes, counter) {
       dtPdfShowLock(proceed); return false;
     }
     function dtPdfShowLock(proceed) {
+      dtEnsureStyles();
       const old = document.getElementById("dtPdfLockBox"); if (old) old.remove();
-      const box = document.createElement("div"); box.id = "dtPdfLockBox";
-      box.style.cssText = "position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.62);padding:16px";
+      const box = document.createElement("div"); box.id = "dtPdfLockBox"; box.className = "dtwt-ov"; box.style.zIndex = "99999";
       const noCode = !dtPdfLock.code;
-      box.innerHTML = `<div role="dialog" aria-modal="true" aria-label="PDF locked" style="max-width:380px;width:100%;background:Canvas;color:CanvasText;border:1px solid GrayText;border-radius:16px;padding:20px;box-shadow:0 12px 40px rgba(0,0,0,.4)">
-        <h2 style="margin:0 0 8px;font-size:19px">🔒 PDF is partially locked</h2>
-        <p style="margin:0 0 12px;font-size:14px;line-height:1.45">This is partially locked by the admin of DuoTrack because of some security vulnerabilities. ${noCode ? "The admin has not given out a password yet. Please ask the admin." : "Ask the admin for the 4-digit password to get in."}</p>
-        ${noCode ? "" : `<input id="dtPdfCode" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4-digit password" style="width:100%;box-sizing:border-box;padding:11px;font-size:18px;letter-spacing:.3em;text-align:center;border-radius:10px;border:1px solid GrayText;background:Field;color:FieldText">
-        <p id="dtPdfErr" role="alert" style="margin:8px 0 0;min-height:18px;font-size:13px;color:#c0392b"></p>`}
-        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
-          <button type="button" id="dtPdfClose" style="padding:9px 14px;border-radius:10px;border:1px solid GrayText;background:transparent;color:inherit;cursor:pointer">Close</button>
-          ${noCode ? "" : `<button type="button" id="dtPdfGo" style="padding:9px 16px;border-radius:10px;border:0;background:#2563eb;color:#fff;cursor:pointer">Unlock</button>`}
-        </div></div>`;
+      box.innerHTML = `<div class="dtwt-card sm" role="dialog" aria-modal="true" aria-label="PDF locked">
+        <div class="dtwt-head"><div class="dtwt-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><div class="dtwt-ttl"><b>PDF is partially locked</b><small>Locked by the admin</small></div></div>
+        <div class="dtwt-body"><p style="margin:0 0 12px;line-height:1.55">This is partially locked by the admin of DuoTrack because of some security vulnerabilities. ${noCode ? "The admin has not given out a password yet. Please ask the admin." : "Ask the admin for the 4-digit password to get in."}</p>
+        ${noCode ? "" : `<input id="dtPdfCode" class="dtwt-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4-digit password" aria-label="4-digit password" style="text-align:center;letter-spacing:.35em;font-size:20px">
+        <p id="dtPdfErr" role="alert" class="dtwt-err"></p>`}
+        <div style="display:flex;gap:8px;flex-wrap:wrap">${noCode ? "" : `<button type="button" id="dtPdfGo" class="dtwt-btn">Unlock</button>`}<button type="button" id="dtPdfClose" class="dtwt-btn gh">Close</button></div></div></div>`;
       document.body.appendChild(box);
       const close = () => box.remove(), err = box.querySelector("#dtPdfErr"), inp = box.querySelector("#dtPdfCode");
       box.querySelector("#dtPdfClose").onclick = close;
       box.addEventListener("click", (e) => { if (e.target === box) close(); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });
       if (!inp) return;
       inp.focus(); inp.addEventListener("input", () => { inp.value = inp.value.replace(/\D/g, "").slice(0, 4); });
       const go = async () => {
@@ -23125,15 +23126,159 @@ function totpAt(keyBytes, counter) {
     
     
     /* ================================================================================================================
-       WEB TIME (added): works with the DuoPrepare Web Time Chrome extension.
+       WEB TIME + LOOK (added): works with the DuoPrepare Web Time Chrome extension.
        The extension records website name + minutes, sealed with a key only your password opens. This panel unlocks it
        with your password (asked every session, never stored), shows daily graphs, and lets you sort sites into
-       productive / distracting. Download popup for the extension is here too.
+       productive / distracting. The globe icon can be moved / resized by the admin (icon layout editor) and switched
+       off, with the store links, from the admin portal ("Web time" card).
+       Also in this block: theme-matched styling for the new panels, the chat lock bar, and sidebar polish + fixes.
        ================================================================================================================ */
-    const DT_WT_STORE_URL = "";          /* paste the Chrome Web Store link between the quotes once the extension is published: the popup then shows one-click "Add to Chrome" */
-    const DT_WT_EDGE_URL = "";           /* optional: Microsoft Edge Add-ons link */
+    const DT_WT_STORE_URL = "";          /* optional default. The admin can also paste the Chrome Web Store link in the admin portal (Web time card) */
+    const DT_WT_EDGE_URL = "";
     const DT_WT_ZIP = "duoprepare-webtime-extension.zip";
     const DT_WT_ZIP_B64 = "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";            /* the whole extension, built into this page, so the download never depends on another file being uploaded */
+    const DT_CSS = `
+.dtwt-ov{position:fixed;inset:0;z-index:99998;display:grid;place-items:center;padding:16px;background:rgba(6,16,11,.62);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:dtwtFade .18s ease}
+@keyframes dtwtFade{from{opacity:0}to{opacity:1}}@keyframes dtwtRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.dtwt-card{position:relative;width:min(800px,100%);max-height:94vh;overflow:auto;border-radius:26px;background:var(--panel,#fff);color:var(--ink,#17211c);border:1px solid var(--line,#d9e3dc);box-shadow:var(--shadow-lift,0 30px 80px rgba(0,0,0,.45));font-family:inherit;scrollbar-width:thin;animation:dtwtRise .22s ease}
+.dtwt-card.sm{width:min(500px,100%)}
+.dtwt-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:15px 20px;background:color-mix(in srgb,var(--panel,#fff) 86%,var(--green,#1f9d57) 14%);border-bottom:1px solid var(--line,#d9e3dc);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.dtwt-logo{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(145deg,var(--green,#1f9d57),color-mix(in srgb,var(--green,#1f9d57) 55%,var(--blue,#2563eb)));box-shadow:0 8px 18px -8px var(--green,#1f9d57)}
+.dtwt-logo svg{width:24px;height:24px}
+.dtwt-ttl b{display:block;font-size:19px;letter-spacing:-.015em;line-height:1.2}.dtwt-ttl small{color:var(--muted,#637069);font-size:12.5px}
+.dtwt-acts{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.dtwt-ib{height:36px;padding:0 12px;border-radius:11px;border:1px solid var(--line,#d9e3dc);background:transparent;color:var(--ink,#17211c);font:inherit;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;transition:background .15s,transform .15s}
+.dtwt-ib:hover{background:var(--green-2,#e8f5ec);transform:translateY(-1px)}
+.dtwt-ib svg{width:15px;height:15px}
+.dtwt-body{padding:16px 20px 22px}
+.dtwt-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.dtwt-seg{display:inline-flex;padding:3px;border-radius:13px;background:var(--green-2,#e8f5ec);gap:2px}
+.dtwt-seg button{border:0;background:transparent;color:var(--ink,#17211c);font:inherit;font-weight:800;font-size:13px;padding:8px 15px;border-radius:10px;cursor:pointer;transition:background .15s,color .15s}
+.dtwt-seg button[aria-pressed=true]{background:var(--green,#1f9d57);color:#fff;box-shadow:0 6px 14px -8px var(--green,#1f9d57)}
+.dtwt-hero{display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;margin:16px 0 4px}
+.dtwt-ring{position:relative;width:180px;height:180px;margin:auto}
+.dtwt-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dtwt-ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:1px}
+.dtwt-ring .c b{font-size:36px;letter-spacing:-.03em;line-height:1}.dtwt-ring .c span{font-size:12px;font-weight:800;color:var(--muted,#637069);text-transform:uppercase;letter-spacing:.08em}.dtwt-ring .c em{font-style:normal;font-size:13px;font-weight:800;margin-top:4px}
+.dtwt-stats{display:grid;gap:10px}
+.dtwt-stat{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:11px 14px;border:1px solid var(--line,#d9e3dc);border-radius:16px;background:color-mix(in srgb,var(--panel,#fff) 95%,var(--ink,#17211c) 5%)}
+.dtwt-dot{width:12px;height:12px;border-radius:50%}
+.dtwt-stat b{font-size:20px;letter-spacing:-.02em}.dtwt-stat span{font-weight:700}
+.dtwt-stat .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--line,#d9e3dc);overflow:hidden}.dtwt-stat .bar i{display:block;height:100%;border-radius:6px;transition:width .4s}
+.dtwt-sec{margin:22px 0 8px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted,#637069);font-weight:900}
+.dtwt-chartbox{border:1px solid var(--line,#d9e3dc);border-radius:18px;padding:12px 10px 6px;background:color-mix(in srgb,var(--panel,#fff) 96%,var(--ink,#17211c) 4%)}
+.dtwt-chartbox svg{width:100%;height:auto;display:block}
+.dtwt-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted,#637069);margin:8px 4px 2px;font-weight:700}
+.dtwt-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.dtwt-site{display:grid;grid-template-columns:38px 1fr auto;gap:5px 12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--line,#d9e3dc)}
+.dtwt-fav{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;font-weight:900;color:#fff;font-size:16px;text-transform:uppercase}
+.dtwt-site .nm{font-weight:800;word-break:break-all;line-height:1.25}.dtwt-site .tm{color:var(--muted,#637069);font-size:12.5px;font-weight:700}
+.dtwt-site .meter{grid-column:2/-1;height:4px;border-radius:4px;background:var(--line,#d9e3dc);overflow:hidden}.dtwt-site .meter i{display:block;height:100%;border-radius:4px}
+.dtwt-pills{display:inline-flex;border:1px solid var(--line,#d9e3dc);border-radius:12px;overflow:hidden;background:var(--paper,transparent)}
+.dtwt-pills button{border:0;background:transparent;color:var(--muted,#637069);font:inherit;font-size:12px;font-weight:800;padding:8px 11px;cursor:pointer;transition:background .15s}
+.dtwt-pills button:hover{background:var(--green-2,#e8f5ec)}
+.dtwt-pills button[aria-pressed=true].o{background:var(--line,#d9e3dc);color:var(--ink,#17211c)}
+.dtwt-pills button[aria-pressed=true].p{background:var(--green,#1f9d57);color:#fff}
+.dtwt-pills button[aria-pressed=true].d{background:var(--red,#e0483a);color:#fff}
+.dtwt-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.dtwt-in{flex:1;min-width:170px;height:44px;padding:0 14px;border-radius:13px;border:1px solid var(--line,#d9e3dc);background:var(--paper,transparent);color:var(--ink,#17211c);font:inherit;font-size:15px;width:100%;box-sizing:border-box}
+.dtwt-btn{height:44px;padding:0 20px;border-radius:13px;border:0;background:var(--green,#1f9d57);color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:transform .12s,filter .15s}
+.dtwt-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}.dtwt-btn.gh{background:var(--green-2,#e8f5ec);color:var(--green,#1f9d57)}.dtwt-btn:disabled{opacity:.55;cursor:default;transform:none}
+.dtwt-note{font-size:12.5px;color:var(--muted,#637069);line-height:1.55;margin:10px 0 0}
+.dtwt-err{color:var(--red,#e0483a);min-height:22px;font-size:13.5px;margin:8px 0;font-weight:700}
+.dtwt-empty{padding:26px 10px;text-align:center;color:var(--muted,#637069)}
+.dtwt-steps{counter-reset:s;list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}
+.dtwt-steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;font-size:14.5px;line-height:1.45}
+.dtwt-steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--green-2,#e8f5ec);color:var(--green,#1f9d57);font-weight:900;font-size:13px}
+.dtwt-ib:focus-visible,.dtwt-seg button:focus-visible,.dtwt-pills button:focus-visible,.dtwt-in:focus-visible,.dtwt-btn:focus-visible{outline:2px solid var(--green,#1f9d57);outline-offset:2px}
+@media(max-width:620px){.dtwt-hero{grid-template-columns:1fr}.dtwt-head{flex-wrap:wrap}.dtwt-acts{margin-left:0;width:100%;justify-content:flex-start}.dtwt-site{grid-template-columns:38px 1fr}.dtwt-site .dtwt-pills{grid-column:1/-1}.dtwt-body{padding:14px 14px 20px}}
+@media(prefers-reduced-motion:reduce){.dtwt-card,.dtwt-ov{animation:none}.dtwt-stat .bar i{transition:none}}
+/* chat lock bar */
+#dtE2eBar{display:flex;align-items:center;gap:8px;margin:0;padding:7px var(--gut,14px);font-size:12.5px;font-weight:800;line-height:1.3;color:var(--green,#1f9d57);background:color-mix(in srgb,var(--green,#1f9d57) 9%,var(--panel,#fff));border-bottom:1px solid var(--line,#d9e3dc);cursor:pointer;user-select:none;transition:filter .15s}
+#dtE2eBar:hover{filter:brightness(1.06)}#dtE2eBar:focus-visible{outline:2px solid var(--green,#1f9d57);outline-offset:-2px}
+#dtE2eBar.warn{color:var(--red,#e0483a);background:color-mix(in srgb,var(--red,#e0483a) 10%,var(--panel,#fff))}
+#dtE2eBar.pub{color:var(--muted,#637069);background:transparent}
+/* sidebar polish */
+body .sidebar{width:84px;padding:14px 8px;gap:8px;border-radius:0 28px 28px 0;background:linear-gradient(180deg,color-mix(in srgb,var(--panel,#fff) 93%,var(--green,#1f9d57) 7%),color-mix(in srgb,var(--panel,#fff) 90%,transparent));border-color:color-mix(in srgb,var(--green,#1f9d57) 22%,var(--line,#d9e3dc))}
+body .sb-btn{width:68px;min-height:62px;border-radius:19px;gap:3px}
+body .sb-btn em{font-size:11px;letter-spacing:.01em}
+body .sb-btn:hover{background:var(--green-2,#e8f5ec);transform:translateX(2px) scale(1.04)}
+body .sb-btn.on{box-shadow:0 10px 22px -10px var(--green,#1f9d57)}
+body .sb-btn.on::after{content:"";position:absolute;left:-10px;top:16px;bottom:16px;width:4px;border-radius:0 4px 4px 0;background:var(--green,#1f9d57)}
+body .sb-sep{width:46px;opacity:.75}
+body .sb-quick{gap:8px}body .sb-quick button{width:33px;height:33px;border-radius:12px}
+body .sb-edge i{width:6px;height:84px;margin-top:-42px;box-shadow:0 0 14px color-mix(in srgb,var(--green,#1f9d57) 45%,transparent)}
+body .sb-edge:focus-visible{outline:none}body .sb-edge:focus-visible i{opacity:1;transform:scaleX(1.8)}
+body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:focus-visible,body .sb-x:focus-visible,body .sb-chip:focus-visible{outline:2px solid var(--green,#1f9d57);outline-offset:2px}
+@media(max-width:560px){body .sidebar{width:74px;padding:12px 6px}body .sb-btn{width:60px;min-height:58px}}
+`;
+    function dtEnsureStyles() { if (document.getElementById("dtStyle")) return; const st = document.createElement("style"); st.id = "dtStyle"; st.textContent = DT_CSS; document.head.append(st); }
+    dtEnsureStyles();
+
+    let dtWt = { K: null, uid: "", sites: {}, byDay: {}, range: 7 };
+    let dtWtSet = { iconOn: true, popupOn: true, storeUrl: "", edgeUrl: "" };
+    const dtWtStoreOk = (u) => /^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com)\/[^\s"'<>]+$/.test(u || "");
+    const dtWtEdgeOk = (u) => /^https:\/\/microsoftedge\.microsoft\.com\/[^\s"'<>]+$/.test(u || "");
+    const dtWtStore = () => dtWtStoreOk(dtWtSet.storeUrl) ? dtWtSet.storeUrl : (dtWtStoreOk(DT_WT_STORE_URL) ? DT_WT_STORE_URL : "");
+    const dtWtEdge = () => dtWtEdgeOk(dtWtSet.edgeUrl) ? dtWtSet.edgeUrl : (dtWtEdgeOk(DT_WT_EDGE_URL) ? DT_WT_EDGE_URL : "");
+    onValue(dtGR("webTimeSettings"), (s) => { const v = s.val() || {}; dtWtSet = { iconOn: v.iconOn !== false, popupOn: v.popupOn !== false, storeUrl: typeof v.storeUrl === "string" ? v.storeUrl : "", edgeUrl: typeof v.edgeUrl === "string" ? v.edgeUrl : "" }; dtWtEnsureBtn(); }, () => { /* rules not updated yet: defaults */ });
+
+    const dtWtExtOn = () => document.documentElement.hasAttribute("data-dp-webtime");
+    const dtWtMin = (s) => { const m = Math.round((Number(s) || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+    const DT_WT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>';
+    const DT_WT_X = { refresh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>', ext: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4M5 19h14"/></svg>', lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>' };
+    function dtWtEl(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "text") e.textContent = v; else if (k === "html") e.innerHTML = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids) if (c) e.append(c); return e; }
+    const dtWtBtn = (label, fn, kind) => dtWtEl("button", { type: "button", class: "dtwt-btn" + (kind === "g" ? " gh" : ""), text: label, onclick: fn });
+    function dtWtIcoBtn(icon, label, fn) { const b = dtWtEl("button", { type: "button", class: "dtwt-ib", onclick: fn, "aria-label": label }); b.innerHTML = icon; b.append(dtWtEl("span", { text: label })); return b; }
+    const dtWtClose = () => { const b = document.getElementById("dtWtBox"); if (b) b.remove(); };
+    function dtWtShell(title, small) {
+      dtEnsureStyles(); dtWtClose();
+      const box = dtWtEl("div", { id: "dtWtBox", class: "dtwt-ov" });
+      const card = dtWtEl("div", { class: "dtwt-card" + (small ? " sm" : ""), role: "dialog", "aria-modal": "true", "aria-label": title, tabindex: "-1" });
+      box.addEventListener("click", (e) => { if (e.target === box) dtWtClose(); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Escape") dtWtClose(); });
+      box.append(card); document.body.append(box); return card;
+    }
+    function dtWtHead(sub, actions) {
+      const logo = dtWtEl("div", { class: "dtwt-logo", html: DT_WT_ICON });
+      return dtWtEl("div", { class: "dtwt-head" }, logo, dtWtEl("div", { class: "dtwt-ttl" }, dtWtEl("b", { text: "Web time" }), dtWtEl("small", { text: sub })), actions);
+    }
+
+    /* ---- the globe icon in the header: follows the admin's icon layout editor, can be switched off by the admin ---- */
+    function dtWtEnsureBtn() {
+      let b = document.getElementById("dtWtBtn");
+      const editing = typeof adminEditing !== "undefined" && adminEditing;                    /* the admin sees it while editing the layout so it can be moved and resized */
+      const want = (currentUserId && dtWtSet.iconOn !== false) || editing;
+      if (!want) { if (b) b.remove(); return; }
+      if (b || !logoutBtn || !logoutBtn.parentNode) return;
+      b = document.createElement("button"); b.id = "dtWtBtn"; b.type = "button"; b.className = "icon-btn mock-circle-btn";
+      b.title = "Web time: minutes per website (needs the Chrome extension)"; b.setAttribute("aria-label", "Web time"); b.innerHTML = DT_WT_ICON;
+      b.addEventListener("click", dtWtOpen);
+      const anchor = document.getElementById("mockIconBtn"); (anchor && anchor.parentNode ? anchor.parentNode : logoutBtn.parentNode).insertBefore(b, anchor ? anchor.nextSibling : logoutBtn);
+    }
+    setInterval(dtWtEnsureBtn, 1000);
+    setTimeout(() => { try { if (currentUserId && dtWtSet.popupOn !== false && !dtWtExtOn() && !localStorage.getItem("dtWtOffered")) { localStorage.setItem("dtWtOffered", "1"); dtWtShowDownload(); } } catch (e) { /* ignore */ } }, 9000);
+
+    /* ---- admin portal card ---- */
+    function dtWtAdminCardHtml() {
+      const e = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+      return `<div class="ap-card"><h2>Web time (extension)</h2>
+        <p>Move or resize the globe icon with <b>Edit icon layout</b>. Here you can switch it off for everyone and add the store links, so users get a one-click <b>Add to Chrome</b> button.</p>
+        <div class="ap-row"><label><input type="checkbox" id="dtwsIcon" ${dtWtSet.iconOn ? "checked" : ""}> Show the globe icon to everyone</label></div>
+        <div class="ap-row"><label><input type="checkbox" id="dtwsPop" ${dtWtSet.popupOn ? "checked" : ""}> Offer the extension download popup once to new users</label></div>
+        <div class="ap-row"><input id="dtwsStore" type="url" placeholder="Chrome Web Store link (https://chromewebstore.google.com/...)" value="${e(dtWtSet.storeUrl)}" style="flex:1;min-width:240px"></div>
+        <div class="ap-row"><input id="dtwsEdge" type="url" placeholder="Edge Add-ons link (https://microsoftedge.microsoft.com/...)" value="${e(dtWtSet.edgeUrl)}" style="flex:1;min-width:240px"></div>
+        <div class="ap-row"><button type="button" class="ap-primary" data-dtws="save">Save</button></div></div>`;
+    }
+    document.addEventListener("click", async (ev) => {
+      const b = ev.target.closest && ev.target.closest("[data-dtws]"); if (!b) return;
+      const g = (id) => (document.getElementById(id) || {}), store = String(g("dtwsStore").value || "").trim(), edge = String(g("dtwsEdge").value || "").trim();
+      if (store && !dtWtStoreOk(store)) { showToast("Chrome link", "It must start with https://chromewebstore.google.com/"); return; }
+      if (edge && !dtWtEdgeOk(edge)) { showToast("Edge link", "It must start with https://microsoftedge.microsoft.com/"); return; }
+      try { await set(dtGR("webTimeSettings"), { iconOn: !!g("dtwsIcon").checked, popupOn: !!g("dtwsPop").checked, storeUrl: store, edgeUrl: edge, at: dtNow() }); showToast("Saved", "Web time settings updated for everyone."); }
+      catch (e) { showToast("Not saved", "Check your internet and the database rules (webTimeSettings)."); }
+    });
+
     function dtWtDownloadZip() {
       try {
         const bin = atob(DT_WT_ZIP_B64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
@@ -23142,52 +23287,27 @@ function totpAt(keyBytes, counter) {
         showToast("Downloading", "Check your Downloads. Then follow the steps below.");
       } catch (e) { showToast("Download failed", "Try again or use another browser."); }
     }
-    let dtWt = { K: null, uid: "", sites: {}, byDay: {}, seen: false };
-    const dtWtExtOn = () => document.documentElement.hasAttribute("data-dp-webtime");
-    const dtWtMin = (s) => { const m = Math.round((Number(s) || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
-    function dtWtEl(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "style") e.style.cssText = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids) if (c) e.append(c); return e; }
-    function dtWtEnsureBtn() {
-      let b = document.getElementById("dtWtBtn");
-      if (!currentUserId) { if (b) b.remove(); return; }
-      if (b || !logoutBtn || !logoutBtn.parentNode) return;
-      b = document.createElement("button"); b.id = "dtWtBtn"; b.type = "button"; b.className = "icon-btn mock-circle-btn";
-      b.title = "Web time: minutes per website (needs the Chrome extension)"; b.setAttribute("aria-label", "Web time");
-      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18"/></svg>';
-      b.addEventListener("click", dtWtOpen);
-      const anchor = document.getElementById("mockIconBtn"); (anchor && anchor.parentNode ? anchor.parentNode : logoutBtn.parentNode).insertBefore(b, anchor ? anchor.nextSibling : logoutBtn);
-    }
-    setInterval(dtWtEnsureBtn, 1500);
-    setTimeout(() => { try { if (currentUserId && !dtWtExtOn() && !localStorage.getItem("dtWtOffered")) { localStorage.setItem("dtWtOffered", "1"); dtWtShowDownload(); } } catch (e) { /* ignore */ } }, 9000);
-
-    function dtWtShell(title) {
-      const old = document.getElementById("dtWtBox"); if (old) old.remove();
-      const box = dtWtEl("div", { id: "dtWtBox", style: "position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:12px" });
-      const card = dtWtEl("div", { role: "dialog", "aria-modal": "true", "aria-label": title, style: "width:100%;max-width:640px;max-height:92vh;overflow:auto;background:Canvas;color:CanvasText;border:1px solid GrayText;border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);font:15px/1.45 system-ui,sans-serif" });
-      box.addEventListener("click", (e) => { if (e.target === box) box.remove(); });
-      box.addEventListener("keydown", (e) => { if (e.key === "Escape") box.remove(); });
-      box.append(card); document.body.append(box); return card;
-    }
-    const dtWtBtn = (label, fn, primary) => dtWtEl("button", { type: "button", text: label, onclick: fn, style: `padding:9px 14px;border-radius:10px;border:1px solid ${primary ? "#2563eb" : "GrayText"};background:${primary ? "#2563eb" : "transparent"};color:${primary ? "#fff" : "inherit"};cursor:pointer;font:inherit;margin:4px 6px 4px 0` });
-
     function dtWtShowDownload() {
-      const c = dtWtShell("Get the Web Time extension"), store = /^https:\/\/(chromewebstore\.google\.com|chrome\.google\.com)\//.test(DT_WT_STORE_URL), edge = /^https:\/\/microsoftedge\.microsoft\.com\//.test(DT_WT_EDGE_URL);
-      c.append(dtWtEl("h2", { text: "🌐 Get the DuoPrepare Web Time extension", style: "margin:0 0 8px;font-size:19px" }),
-        dtWtEl("p", { text: "It shows how many minutes you spend on each website, so you can see what is productive and what is distracting. Only the website name and minutes are saved, and they are encrypted with your password. It works in Chrome, Edge and Brave on a computer." }));
-      const dl = dtWtEl("button", { type: "button", onclick: dtWtDownloadZip, text: "⬇ Download the extension (.zip)", style: "display:inline-block;padding:10px 16px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:600;margin:6px 0 12px;cursor:pointer" });
-      const steps = ["Unzip the downloaded file. You get a folder called duoprepare-webtime.", "In Chrome, open a new tab and type chrome://extensions (copy it with the button below).", "Turn on Developer mode (switch at the top right).", "Click Load unpacked and choose the duoprepare-webtime folder. It loads by itself every time Chrome starts.", "Click the puzzle icon in Chrome, pin DuoPrepare Web Time, open it and log in with your DuoPrepare login ID and password.", "Tick the consent box. Tracking starts. Come back here and tap Web time to see your graphs."];
-      const ol = dtWtEl("ol", { style: "padding-left:20px;margin:0 0 10px" }); steps.forEach((t) => ol.append(dtWtEl("li", { text: t, style: "margin:4px 0" })));
-      const copy = dtWtBtn("Copy chrome://extensions", async () => { try { await navigator.clipboard.writeText("chrome://extensions"); showToast("Copied", "Paste it in a new Chrome tab."); } catch (e) { showToast("Copy", "Type chrome://extensions in a new tab."); } });
+      const c = dtWtShell("Get the Web Time extension", true), store = dtWtStore(), edge = dtWtEdge();
+      const x = dtWtIcoBtn(DT_WT_X.close, "Close", dtWtClose); x.querySelector("span").remove(); x.setAttribute("aria-label", "Close");
+      c.append(dtWtHead("Get the browser extension", dtWtEl("div", { class: "dtwt-acts" }, x)));
+      const body = dtWtEl("div", { class: "dtwt-body" }); c.append(body);
+      body.append(dtWtEl("p", { text: "It shows how many minutes you spend on each website, so you can see what is productive and what is distracting. Only the website name and minutes are saved, encrypted with your password. Works in Chrome, Edge and Brave on a computer.", style: "margin:2px 0 12px;line-height:1.55" }));
+      const dl = dtWtBtn("⬇ Download the extension (.zip)", dtWtDownloadZip);
+      const steps = ["Unzip the downloaded file. You get a folder called duoprepare-webtime.", "In Chrome open a new tab and type chrome://extensions (use the copy button).", "Turn on Developer mode (switch at the top right).", "Click Load unpacked and choose the duoprepare-webtime folder. It then starts by itself every time Chrome opens.", "Pin DuoPrepare Web Time from the puzzle icon, open it and log in with your DuoPrepare login ID and password.", "Tick the consent box. Tracking starts. Come back here and tap the globe icon."];
+      const ol = dtWtEl("ol", { class: "dtwt-steps" }); steps.forEach((t) => ol.append(dtWtEl("li", { text: t })));
+      const copy = dtWtBtn("Copy chrome://extensions", async () => { try { await navigator.clipboard.writeText("chrome://extensions"); showToast("Copied", "Paste it in a new Chrome tab."); } catch (e) { showToast("Copy", "Type chrome://extensions in a new tab."); } }, "g");
       if (store || edge) {
-        const row = dtWtEl("div", { style: "margin:8px 0 12px" });
-        if (store) row.append(dtWtEl("button", { type: "button", text: "Add to Chrome", onclick: () => window.open(DT_WT_STORE_URL, "_blank", "noopener"), style: "padding:12px 22px;border-radius:10px;border:0;background:#2563eb;color:#fff;font:inherit;font-weight:700;font-size:16px;margin:4px 8px 4px 0;cursor:pointer" }));
-        if (edge) row.append(dtWtBtn("Add to Edge", () => window.open(DT_WT_EDGE_URL, "_blank", "noopener")));
-        c.append(row, dtWtEl("p", { text: "One click. It installs, updates itself, and starts every time your browser opens. Then click its icon and log in with your DuoPrepare login ID and password.", style: "font-size:14px;opacity:.9" }));
-        const det = dtWtEl("details", { style: "margin:8px 0" }, dtWtEl("summary", { text: "Install by hand instead (advanced)", style: "cursor:pointer" }), dl, ol, copy); c.append(det);
-      } else c.append(dl, ol, copy);
-      c.append(dtWtBtn("Not now", () => document.getElementById("dtWtBox").remove()),
-        dtWtEl("p", { text: dtWtExtOn() ? "✅ Extension detected in this browser." : (store || edge ? "" : "The one-click Chrome Web Store version is coming. Until then the steps above are needed once."), style: "font-size:13px;opacity:.8;margin:10px 0 0" }));
+        const row = dtWtEl("div", { style: "display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px" });
+        if (store) row.append(dtWtBtn("Add to Chrome", () => window.open(store, "_blank", "noopener")));
+        if (edge) row.append(dtWtBtn("Add to Edge", () => window.open(edge, "_blank", "noopener"), "g"));
+        body.append(row, dtWtEl("p", { class: "dtwt-note", text: "One click. It installs, updates itself and starts every time your browser opens. Then click its icon and log in with your DuoPrepare login ID and password." }));
+        body.append(dtWtEl("details", { style: "margin-top:12px" }, dtWtEl("summary", { text: "Install by hand instead (advanced)", style: "cursor:pointer;font-weight:800" }), dtWtEl("div", { style: "margin-top:10px" }, dl), ol, copy));
+      } else body.append(dl, ol, copy);
+      body.append(dtWtEl("p", { class: "dtwt-note", text: dtWtExtOn() ? "✅ Extension detected in this browser." : (store || edge ? "" : "A one-click Chrome Web Store version is coming. Until then, the steps above are needed once.") }));
     }
 
+    /* ---- unlock + load ---- */
     async function dtWtUnlock(pw, msgEl) {
       const uid = currentUserId, lid = "__wt__" + uid, lk = await dtLockCheck(lid);
       if (lk.locked) { msgEl.textContent = dtLockMsg(lk.ms); return false; }
@@ -23207,57 +23327,94 @@ function totpAt(keyBytes, counter) {
     function dtWtOpen() {
       if (!currentUserId) return;
       if (dtWt.K && dtWt.uid === currentUserId) return dtWtDash();
-      dtWt.K = null; const c = dtWtShell("Web time");
-      const msg = dtWtEl("p", { role: "alert", style: "color:#c0392b;min-height:20px;margin:6px 0" });
-      const pw = dtWtEl("input", { type: "password", autocomplete: "current-password", placeholder: "Your DuoPrepare password", style: "width:100%;box-sizing:border-box;padding:11px;font-size:16px;border-radius:10px;border:1px solid GrayText;background:Field;color:FieldText" });
-      const go = async () => { go.disabled = true; msg.textContent = "Unlocking…"; try { if (await dtWtUnlock(pw.value, msg)) { pw.value = ""; dtWtDash(); } } catch (e) { msg.textContent = "Could not load. Check your internet."; } };
-      pw.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      c.append(dtWtEl("h2", { text: "🌐 Web time", style: "margin:0 0 6px;font-size:19px" }),
-        dtWtEl("p", { text: "Your browsing time is encrypted. Type your password to unlock it. It is not stored." }), pw, msg,
-        dtWtBtn("Unlock", go, true), dtWtBtn("Get the extension", dtWtShowDownload), dtWtBtn("Close", () => document.getElementById("dtWtBox").remove()));
-      if (!dtWtExtOn()) c.append(dtWtEl("p", { text: "The extension was not detected in this browser. If you use it on another computer, that is fine.", style: "font-size:13px;opacity:.8" }));
-      setTimeout(() => pw.focus(), 50);
+      dtWt.K = null; const c = dtWtShell("Web time", true);
+      const x = dtWtIcoBtn(DT_WT_X.close, "Close", dtWtClose); x.querySelector("span").remove();
+      c.append(dtWtHead("Your private browsing time", dtWtEl("div", { class: "dtwt-acts" }, x)));
+      const msg = dtWtEl("p", { role: "alert", class: "dtwt-err" });
+      const pw = dtWtEl("input", { type: "password", class: "dtwt-in", autocomplete: "current-password", placeholder: "Your DuoPrepare password", "aria-label": "Your DuoPrepare password" });
+      const go = dtWtBtn("Unlock", async () => { go.disabled = true; msg.textContent = "Unlocking…"; try { if (await dtWtUnlock(pw.value, msg)) { pw.value = ""; dtWtDash(); return; } } catch (e) { msg.textContent = "Could not load. Check your internet."; } go.disabled = false; });
+      pw.addEventListener("keydown", (e) => { if (e.key === "Enter") go.click(); });
+      const body = dtWtEl("div", { class: "dtwt-body" }, dtWtEl("p", { text: "🔒 Your browsing time is encrypted. Type your password to unlock it. The password is not stored.", style: "margin:2px 0 12px;line-height:1.5" }), pw, msg,
+        dtWtEl("div", { style: "display:flex;gap:8px;flex-wrap:wrap" }, go, dtWtBtn("Get the extension", dtWtShowDownload, "g")));
+      if (!dtWtExtOn()) body.append(dtWtEl("p", { class: "dtwt-note", text: "The extension was not detected in this browser. If you use it on another computer, that is fine." }));
+      c.append(body); setTimeout(() => pw.focus(), 60);
     }
 
-    const DT_WT_COL = { p: "#1f9d57", d: "#e0483a", n: "#8a93a3" };
+    /* ---- dashboard ---- */
+    const DT_WT_COL = { p: "var(--green,#1f9d57)", d: "var(--red,#e0483a)", n: "var(--muted,#8a93a3)" };
+    const dtWtHue = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+    function dtWtDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push({ key: DtWT.dayKey(d), short: d.toLocaleDateString(undefined, { weekday: "short" }), day: String(d.getDate()), label: d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }), today: i === 0 }); } return out; }
+    const NS = "http://www.w3.org/2000/svg";
+    function dtSv(t, a, txt) { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a || {})) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; }
+    function dtWtRing(t) {
+      const R = 70, C = 2 * Math.PI * R, svg = dtSv("svg", { viewBox: "0 0 180 180", role: "img", "aria-label": `Time split: productive ${dtWtMin(t.p)}, distracting ${dtWtMin(t.d)}, other ${dtWtMin(t.n)}` });
+      svg.append(dtSv("circle", { cx: 90, cy: 90, r: R, fill: "none", "stroke-width": 16, style: "stroke:var(--line,#d9e3dc)" }));
+      let off = 0; for (const k of ["p", "d", "n"]) { const len = t.total ? (C * t[k]) / t.total : 0; if (len > 0.5) { svg.append(dtSv("circle", { cx: 90, cy: 90, r: R, fill: "none", "stroke-width": 16, "stroke-linecap": "butt", "stroke-dasharray": `${Math.max(0, len - 2)} ${C - Math.max(0, len - 2)}`, "stroke-dashoffset": -off, style: `stroke:${DT_WT_COL[k]}` })); off += len; } }
+      return svg;
+    }
     function dtWtChart(days) {
-      const W = 600, H = 200, padL = 8, padB = 34, padT = 22, n = days.length, bw = (W - padL * 2) / n, sums = days.map((d) => DtWT.summarize(dtWt.byDay[d.key] || {}, dtWt.sites)), max = Math.max(3600, ...sums.map((x) => x.total));
-      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Daily web time: productive, distracting and other"); svg.style.cssText = "width:100%;height:auto;display:block";
-      const mk = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
-      svg.append(mk("text", { x: padL, y: 12, "font-size": 11, fill: "currentColor", opacity: ".7" }, `Tallest bar = ${dtWtMin(max)}`));
+      const W = 640, H = 232, padL = 40, padR = 8, padB = 38, padT = 16, n = days.length, bw = (W - padL - padR) / n, sums = days.map((d) => DtWT.summarize(dtWt.byDay[d.key] || {}, dtWt.sites));
+      const peak = Math.max(...sums.map((x) => x.total), 1800), step = peak > 4 * 3600 ? 3600 : 1800, max = Math.ceil(peak / step) * step, plotH = H - padB - padT;
+      const svg = dtSv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Daily web time, stacked: productive, distracting, other" });
+      for (let v = 0; v <= max; v += max / 2) { const y = H - padB - (plotH * v) / max; svg.append(dtSv("line", { x1: padL, x2: W - padR, y1: y, y2: y, style: "stroke:var(--line,#d9e3dc)", "stroke-dasharray": v ? "3 4" : "0" }), dtSv("text", { x: padL - 6, y: y + 4, "text-anchor": "end", "font-size": 10.5, style: "fill:var(--muted,#637069)" }, dtWtMin(v))); }
       days.forEach((d, i) => {
-        const x = padL + i * bw + bw * 0.12, w = bw * 0.76; let y = H - padB; const t = sums[i], g = mk("g", {}); g.append(mk("title", {}, `${d.label}: productive ${dtWtMin(t.p)}, distracting ${dtWtMin(t.d)}, other ${dtWtMin(t.n)}`));
-        for (const c of ["p", "d", "n"]) { const h = ((H - padB - padT) * t[c]) / max; if (h > 0) { y -= h; g.append(mk("rect", { x, y, width: w, height: h, fill: DT_WT_COL[c], rx: 2 })); } }
-        if (t.total > 0) g.append(mk("text", { x: x + w / 2, y: y - 4, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, dtWtMin(t.total)));
-        g.append(mk("text", { x: x + w / 2, y: H - 18, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, d.short), mk("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle", "font-size": 9, fill: "currentColor", opacity: ".65" }, d.day)); svg.append(g);
+        const x = padL + i * bw + bw * 0.16, w = bw * 0.68, t = sums[i], g = dtSv("g"); let y = H - padB; g.append(dtSv("title", {}, `${d.label}: productive ${dtWtMin(t.p)}, distracting ${dtWtMin(t.d)}, other ${dtWtMin(t.n)}`));
+        if (t.total === 0) g.append(dtSv("rect", { x, y: y - 3, width: w, height: 3, rx: 1.5, style: "fill:var(--line,#d9e3dc)" }));
+        const segs = ["p", "d", "n"].filter((k) => t[k] > 0); segs.forEach((k, si) => { const h = Math.max(2, (plotH * t[k]) / max); y -= h; g.append(dtSv("rect", { x, y, width: w, height: h, rx: si === segs.length - 1 ? 6 : 1.5, style: `fill:${DT_WT_COL[k]}` })); });
+        if (t.total > 0 && n <= 8) g.append(dtSv("text", { x: x + w / 2, y: y - 5, "text-anchor": "middle", "font-size": 10.5, "font-weight": 700, style: "fill:var(--ink,#17211c)" }, dtWtMin(t.total)));
+        g.append(dtSv("text", { x: x + w / 2, y: H - 20, "text-anchor": "middle", "font-size": 11, "font-weight": d.today ? 900 : 600, style: `fill:${d.today ? "var(--green,#1f9d57)" : "var(--ink,#17211c)"}` }, d.short), dtSv("text", { x: x + w / 2, y: H - 7, "text-anchor": "middle", "font-size": 10, style: "fill:var(--muted,#637069)" }, d.day)); svg.append(g);
       });
-      svg.append(mk("line", { x1: padL, x2: W - padL, y1: H - padB, y2: H - padB, stroke: "currentColor", opacity: ".3" })); return svg;
+      return svg;
     }
     function dtWtDash() {
-      const c = dtWtShell("Web time"); const today = DtWT.dayKey(), days = [];
-      for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ key: DtWT.dayKey(d), short: d.toLocaleDateString(undefined, { weekday: "short" }), day: String(d.getDate()), label: d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }) }); }
-      const tod = DtWT.summarize(dtWt.byDay[today] || {}, dtWt.sites), wk = DtWT.summarize(DtWT.mergeMaps(days.slice(-7).map((d) => dtWt.byDay[d.key] || {})), dtWt.sites);
-      const head = dtWtEl("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" }, dtWtEl("h2", { text: "🌐 Web time", style: "margin:0;font-size:19px" }),
-        dtWtEl("div", null, dtWtBtn("Refresh", async () => { await dtWtLoad(); dtWtDash(); }), dtWtBtn("Extension", dtWtShowDownload), dtWtBtn("Lock", () => { dtWt.K = null; document.getElementById("dtWtBox").remove(); }), dtWtBtn("Close", () => document.getElementById("dtWtBox").remove())));
-      const tile = (label, v, col) => dtWtEl("div", { style: `border:1px solid GrayText;border-top:4px solid ${col};border-radius:10px;padding:8px 10px` }, dtWtEl("small", { text: label, style: "display:block;opacity:.75" }), dtWtEl("b", { text: v, style: "font-size:19px" }));
-      const tiles = (t, title) => dtWtEl("div", null, dtWtEl("h3", { text: title, style: "margin:12px 0 6px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtEl("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:8px" }, tile("Productive", dtWtMin(t.p), DT_WT_COL.p), tile("Distracting", dtWtMin(t.d), DT_WT_COL.d), tile("Other", dtWtMin(t.n), DT_WT_COL.n)),
-        dtWtEl("p", { text: t.p + t.d > 0 ? `Focus: ${Math.round((100 * t.p) / (t.p + t.d))}% of your sorted time was productive.` : "Sort your sites below to see your focus score.", style: "margin:6px 0 0;font-size:13px;opacity:.85" }));
-      const legend = dtWtEl("div", { style: "font-size:12px;opacity:.85;margin:4px 0" }); for (const [k, l] of [["p", "Productive"], ["d", "Distracting"], ["n", "Other"]]) legend.append(dtWtEl("span", { style: `display:inline-block;width:10px;height:10px;border-radius:2px;background:${DT_WT_COL[k]};margin:0 5px 0 0` }), dtWtEl("span", { text: l, style: "margin-right:12px" }));
-      c.append(head, tiles(tod, "Today"), tiles(wk, "Last 7 days"), dtWtEl("h3", { text: "Last 14 days", style: "margin:14px 0 4px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtChart(days), legend);
+      const prev = document.querySelector("#dtWtBox .dtwt-card"), keep = prev ? prev.scrollTop : 0, c = dtWtShell("Web time", false), range = dtWt.range || 7;
+      const chartDays = dtWtDays(range === 1 ? 7 : range), statDays = range === 1 ? chartDays.slice(-1) : chartDays, rangeMap = DtWT.mergeMaps(statDays.map((d) => dtWt.byDay[d.key] || {})), t = DtWT.summarize(rangeMap, dtWt.sites);
+      const acts = dtWtEl("div", { class: "dtwt-acts" }, dtWtIcoBtn(DT_WT_X.refresh, "Refresh", async () => { await dtWtLoad(); dtWtDash(); }), dtWtIcoBtn(DT_WT_X.ext, "Extension", dtWtShowDownload), dtWtIcoBtn(DT_WT_X.lock, "Lock", () => { dtWt.K = null; dtWtClose(); }), dtWtIcoBtn(DT_WT_X.close, "Close", dtWtClose));
+      c.append(dtWtHead("Private. Only you can read this.", acts));
+      const body = dtWtEl("div", { class: "dtwt-body" }); c.append(body);
+      const seg = dtWtEl("div", { class: "dtwt-seg", role: "group", "aria-label": "Time range" });
+      [[1, "Today"], [7, "7 days"], [14, "14 days"]].forEach(([v, l]) => seg.append(dtWtEl("button", { type: "button", text: l, "aria-pressed": String(range === v), onclick: () => { dtWt.range = v; dtWtDash(); } })));
+      body.append(dtWtEl("div", { class: "dtwt-top" }, seg, dtWtEl("small", { class: "dtwt-note", style: "margin:0", text: t.total ? `${dtWtMin(t.total)} tracked` : "Nothing tracked yet" })));
+      const ring = dtWtEl("div", { class: "dtwt-ring" }, dtWtRing(t)), score = t.p + t.d > 0 ? Math.round((100 * t.p) / (t.p + t.d)) + "%" : "–";
+      ring.append(dtWtEl("div", { class: "c" }, dtWtEl("b", { text: score }), dtWtEl("span", { text: "focus" }), dtWtEl("em", { text: t.p + t.d > 0 ? "of sorted time" : "sort sites below" })));
+      const stat = (k, label) => { const pct = t.total ? Math.round((100 * t[k]) / t.total) : 0; return dtWtEl("div", { class: "dtwt-stat" }, dtWtEl("i", { class: "dtwt-dot", style: `background:${DT_WT_COL[k]}` }), dtWtEl("span", { text: `${label}  ·  ${pct}%` }), dtWtEl("b", { text: dtWtMin(t[k]) }), dtWtEl("div", { class: "bar" }, dtWtEl("i", { style: `width:${pct}%;background:${DT_WT_COL[k]}` }))); };
+      body.append(dtWtEl("div", { class: "dtwt-hero" }, ring, dtWtEl("div", { class: "dtwt-stats" }, stat("p", "Productive"), stat("d", "Distracting"), stat("n", "Other"))));
+      body.append(dtWtEl("div", { class: "dtwt-sec", text: range === 1 ? "Last 7 days" : `Last ${range} days` }));
+      const box = dtWtEl("div", { class: "dtwt-chartbox" }, dtWtChart(chartDays)); body.append(box);
+      body.append(dtWtEl("div", { class: "dtwt-leg", html: `<span><i style="background:${DT_WT_COL.p}"></i>Productive</span><span><i style="background:${DT_WT_COL.d}"></i>Distracting</span><span><i style="background:${DT_WT_COL.n}"></i>Other</span>` }));
       // sites
-      const totals = DtWT.mergeMaps(days.map((d) => dtWt.byDay[d.key] || {})), all = new Set([...Object.keys(totals), ...Object.keys(dtWt.sites)]), rows = [...all].sort((a, b) => (totals[b] || 0) - (totals[a] || 0));
-      c.append(dtWtEl("h3", { text: "Your sites (14 days)", style: "margin:14px 0 4px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtEl("p", { text: "Choose for each site. A rule for google.com also covers docs.google.com unless you set docs.google.com on its own.", style: "font-size:13px;opacity:.8;margin:0 0 6px" }));
-      const table = dtWtEl("div", { style: "display:grid;gap:4px" });
-      const sel = (host) => { const s = dtWtEl("select", { "aria-label": `Type for ${host}`, style: "padding:6px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }); for (const [v, l] of [["", "Other"], ["p", "Productive"], ["d", "Distracting"]]) { const o = dtWtEl("option", { value: v, text: l }); if ((dtWt.sites[host] || "") === v) o.selected = true; s.append(o); }
-        s.addEventListener("change", async () => { if (s.value) dtWt.sites[host] = s.value; else delete dtWt.sites[host]; try { await dtWtSaveSites(); showToast("Saved", host + " updated. The extension picks it up within 5 minutes."); } catch (e) { showToast("Not saved", "Check your internet."); } }); return s; };
-      for (const h of rows.slice(0, 60)) table.append(dtWtEl("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid GrayText;padding:4px 0" }, dtWtEl("span", { text: `${h}  ·  ${dtWtMin(totals[h] || 0)}`, style: "word-break:break-all" }), sel(h)));
-      if (!rows.length) table.append(dtWtEl("p", { text: "No sites yet. Browse for a few minutes with the extension on, then tap Refresh.", style: "opacity:.8" }));
-      const add = dtWtEl("input", { placeholder: "Add a site, e.g. instagram.com", style: "flex:1;min-width:160px;padding:9px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }), addT = dtWtEl("select", { "aria-label": "Type", style: "padding:9px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }, dtWtEl("option", { value: "d", text: "Distracting" }), dtWtEl("option", { value: "p", text: "Productive" }));
-      const addBtn = dtWtBtn("Add", async () => { const h = DtWT.cleanSite(add.value); if (!h) { showToast("Add a site", "Type a website like youtube.com"); return; } dtWt.sites[h] = addT.value; try { await dtWtSaveSites(); } catch (e) { showToast("Not saved", "Check your internet."); } dtWtDash(); }, true);
-      c.append(table, dtWtEl("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center" }, add, addT, addBtn),
-        dtWtEl("p", { text: "Only website names and minutes are stored, encrypted, for 30 days. Nothing about pages, searches or what you type.", style: "font-size:12px;opacity:.7;margin:12px 0 0" }));
+      const all = new Set([...Object.keys(rangeMap), ...Object.keys(dtWt.sites)]), rows = [...all].sort((a, b) => (rangeMap[b] || 0) - (rangeMap[a] || 0)), topv = Math.max(1, ...rows.map((h) => rangeMap[h] || 0));
+      body.append(dtWtEl("div", { class: "dtwt-sec", text: "Your sites" }), dtWtEl("p", { class: "dtwt-note", style: "margin:0 0 4px", text: "Sort each site. A rule for google.com also covers docs.google.com unless you set docs.google.com on its own." }));
+      if (!rows.length) body.append(dtWtEl("div", { class: "dtwt-empty", text: "No sites yet. Browse for a few minutes with the extension on, then tap Refresh." }));
+      for (const h of rows.slice(0, 60)) {
+        const cur = dtWt.sites[h] || "", pills = dtWtEl("div", { class: "dtwt-pills", role: "group", "aria-label": `Type for ${h}` });
+        [["", "Other", "o"], ["p", "Productive", "p"], ["d", "Distracting", "d"]].forEach(([v, l, k]) => pills.append(dtWtEl("button", { type: "button", class: k, text: l, "aria-pressed": String(cur === v), onclick: async () => { if (v) dtWt.sites[h] = v; else delete dtWt.sites[h]; try { await dtWtSaveSites(); showToast("Saved", h + " updated. The extension picks it up within 5 minutes."); } catch (e) { showToast("Not saved", "Check your internet."); } dtWtDash(); } })));
+        const t0 = rangeMap[h] || 0;
+        body.append(dtWtEl("div", { class: "dtwt-site" }, dtWtEl("div", { class: "dtwt-fav", text: h[0] || "?", style: `background:hsl(${dtWtHue(h)} 52% 42%)` }), dtWtEl("div", null, dtWtEl("div", { class: "nm", text: h }), dtWtEl("div", { class: "tm", text: t0 ? dtWtMin(t0) : "not seen in this range" })), pills, dtWtEl("div", { class: "meter" }, dtWtEl("i", { style: `width:${Math.round((100 * t0) / topv)}%;background:${cur === "p" ? DT_WT_COL.p : cur === "d" ? DT_WT_COL.d : DT_WT_COL.n}` }))));
+      }
+      const add = dtWtEl("input", { class: "dtwt-in", placeholder: "Add a site, e.g. instagram.com", "aria-label": "Site to add" }), sel = dtWtEl("div", { class: "dtwt-seg", role: "group", "aria-label": "Type of new site" }); let addT = "d";
+      [["d", "Distracting"], ["p", "Productive"]].forEach(([v, l]) => { const b = dtWtEl("button", { type: "button", text: l, "aria-pressed": String(addT === v), onclick: () => { addT = v; [...sel.children].forEach((x, i) => x.setAttribute("aria-pressed", String(["d", "p"][i] === v))); } }); sel.append(b); });
+      const addBtn = dtWtBtn("Add", async () => { const h = DtWT.cleanSite(add.value); if (!h) { showToast("Add a site", "Type a website like youtube.com"); return; } dtWt.sites[h] = addT; try { await dtWtSaveSites(); } catch (e) { showToast("Not saved", "Check your internet."); } dtWtDash(); });
+      add.addEventListener("keydown", (e) => { if (e.key === "Enter") addBtn.click(); });
+      body.append(dtWtEl("div", { class: "dtwt-add" }, add, sel, addBtn), dtWtEl("p", { class: "dtwt-note", text: "Only website names and minutes are stored, encrypted, for 30 days. Nothing about pages, searches or what you type. Time is added up from all the browsers you use." }));
+      c.scrollTop = keep;
     }
-    /* ===== end of web time ===== */
+
+    /* ---- sidebar fixes: keyboard + screen reader access, hidden panel not focusable, Esc closes ---- */
+    (function dtSidebarFix() {
+      const sb = document.getElementById("sideBar"), edge = document.getElementById("sbEdge"); if (!sb || !edge) return;
+      edge.setAttribute("role", "button"); edge.tabIndex = 0; edge.setAttribute("aria-label", "Open the quick panel: chat, calls, AI"); edge.setAttribute("aria-expanded", "false");
+      edge.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); edge.click(); } });
+      const names = { chat: "Chat with your partner", video: "Video call your partner", voice: "Voice call your partner", ai: "Ask the AI" };
+      sb.querySelectorAll(".sb-btn[data-sb]").forEach((b) => { const n = names[b.dataset.sb]; if (n) { b.title = n; b.setAttribute("aria-label", n); } });
+      const sync = () => { const open = sb.classList.contains("open"); sb.inert = !open; edge.setAttribute("aria-expanded", String(open)); sb.setAttribute("aria-hidden", String(!open)); };
+      new MutationObserver(sync).observe(sb, { attributes: true, attributeFilter: ["class"] }); sync();
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || !sb.classList.contains("open") || document.getElementById("dtWtBox") || document.getElementById("dtPdfLockBox")) return;
+        try { document.body.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })); } catch (x) { /* ignore */ } document.documentElement.dispatchEvent(new Event("mouseleave"));
+      });
+    })();
+    /* ===== end of web time + look ===== */
 
     state = defaultState();
     listenToFirebase();
