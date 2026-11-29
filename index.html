@@ -9006,7 +9006,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         <p>Pictures and voice files from PDF AI chats (${ppGo("pp-2", "Section 2.11")}) are stored in Firebase Storage, also run by Google. The PDF files you open stay on your device.</p>
         <p>Browser-only data (${ppGo("pp-2", "Section 2.7")}) stays on your device in local storage or IndexedDB and is not uploaded by DuoPrepare.</p>`],
       ["pp-4", "4. How the data is used", () => `<p>Your data is used only to run the app: syncing timers with your partner, showing progress, delivering chat, reviewing access requests, keeping chat safe, and letting you pick and keep a study partner. DuoPrepare shows no ads, does not sell data, and does not build advertising profiles.</p>`],
-      ["pp-5", "5. Who can see what", () => `<p><b>Partner chat.</b> End-to-end encrypted. Messages and pictures are scrambled on your device and can only be opened by you and your confirmed study partner, not by the admin and not by anyone with access to the database. Who wrote, when, and how big a message is stay visible. If you report a message, a copy of that one message is sent to the admin. Messages are deleted automatically 24 hours after they are sent, and a new study partner means a new, empty chat. Anything you send to an AI helper (@grok, @a9) or an AI study partner is sent to the AI service, see ${ppGo("pp-7", "Section 7")}.</p>
+      ["pp-5", "5. Who can see what", () => `<p><b>Partner chat.</b> End-to-end encrypted. Messages and pictures are scrambled on your device and can only be opened by you and your confirmed study partner, not by the admin and not by anyone with access to the database. Who wrote, when, and how big a message is stay visible. If you report a message, a copy of that one message is sent to the admin. Messages are deleted automatically 24 hours after they are sent, and a new study partner means a new, empty chat. Optional Chrome extension: only if you install it, log in and agree, it saves the names of websites you visit and minutes spent (never page addresses, titles or searches), encrypted with a key only your password opens, and deletes it after 30 days. Anything you send to an AI helper (@grok, @a9) or an AI study partner is sent to the AI service, see ${ppGo("pp-7", "Section 7")}.</p>
         <p><b>Global chat.</b> Visible to every DuoPrepare user and not private. Do not post anything you would not say to the whole group. Messages are deleted automatically 24 hours after they are sent.</p>
         <p><b>Study data.</b> Visible to you, your partner and the admin. Name, profile picture and personal ID are visible to other users, for example when choosing a partner.</p>
         <p><b>Access requests and reports.</b> Visible to the admin only, in the Messages window.</p>
@@ -22822,7 +22822,7 @@ function totpAt(keyBytes, counter) {
     const dtLockId = async (id) => (await sha256Hex("duotrack-lock|" + String(id).trim().toLowerCase())).slice(0, 32);
     const dtLocLock = (k) => { try { return JSON.parse(localStorage.getItem("dtLock|" + k) || "null") || { n: 0, until: 0 }; } catch (e) { return { n: 0, until: 0 }; } };
     const dtLocSave = (k, v) => { try { localStorage.setItem("dtLock|" + k, JSON.stringify(v)); } catch (e) { /* ignore */ } };
-    const dtKnownId = (id) => id === "__admin__" || String(id).startsWith("__pdf__") || !!USERS[String(id).trim()];
+    const dtKnownId = (id) => id === "__admin__" || String(id).startsWith("__pdf__") || String(id).startsWith("__wt__") || !!USERS[String(id).trim()];
     async function dtLockCheck(id) {
       const k = await dtLockId(id); let until = dtLocLock(k).until || 0;
       if (dtKnownId(id)) { try { const v = (await Promise.race([get(dtGR(`security/locks/${k}`)), new Promise((_, r) => setTimeout(() => r(new Error("slow")), 3000))])).val(); if (v && v.until > until) until = v.until; } catch (e) { /* offline: this device's copy still applies */ } }
@@ -23050,6 +23050,194 @@ function totpAt(keyBytes, counter) {
       } catch (error) { console.warn("housekeeping skipped", error && error.message); }
     }
     /* ===== end of PDF lock + housekeeping ===== */
+
+    /* DuoPrepare Web Time core. Shared by the Chrome extension and the DuoPrepare app (same file, same crypto).
+       Privacy design: the database is world-readable, so everything about your browsing is sealed (AES-256-GCM) with a data key K.
+       K is wrapped with a key made from YOUR DuoPrepare password (PBKDF2, 600,000 rounds). Only you can unlock it.
+       Only the website name (host) and seconds are ever recorded. Never the page address, title or content. */
+    const DtWT = (() => {
+      const enc = new TextEncoder(), dec = new TextDecoder(), subtle = globalThis.crypto.subtle, PREFIX = "wt1:", ITER = 600000;
+      const b64 = (u8) => { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+      const unb64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+      const rnd = (n) => globalThis.crypto.getRandomValues(new Uint8Array(n));
+      async function wrapKeyFrom(uid, password, salt, iter) {
+        const base = await subtle.importKey("raw", enc.encode(`duotrack-webtime|${uid}|${password}`), "PBKDF2", false, ["deriveKey"]);
+        return subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt, iterations: iter }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+      }
+      const newDataKey = () => rnd(32);
+      async function wrap(uid, password, rawK, iter = ITER) {
+        const salt = rnd(16), iv = rnd(12), k = await wrapKeyFrom(uid, password, salt, iter);
+        const ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode("wtwrap|" + uid) }, k, rawK));
+        return { v: 1, iter, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+      }
+      async function unwrap(uid, password, w) {              /* throws when the password is wrong */
+        if (!w || w.v !== 1 || !(w.iter >= 10000 && w.iter <= 5000000)) throw new Error("no key");
+        const k = await wrapKeyFrom(uid, password, unb64(w.salt), w.iter);
+        return new Uint8Array(await subtle.decrypt({ name: "AES-GCM", iv: unb64(w.iv), additionalData: enc.encode("wtwrap|" + uid) }, k, unb64(w.ct)));
+      }
+      const importK = (raw) => subtle.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+      async function seal(K, obj, aad) {
+        const iv = rnd(12), ct = new Uint8Array(await subtle.encrypt({ name: "AES-GCM", iv, additionalData: enc.encode(aad) }, K, enc.encode(JSON.stringify(obj))));
+        return PREFIX + b64(iv) + "." + b64(ct);
+      }
+      async function open(K, s, aad) {
+        if (typeof s !== "string" || !s.startsWith(PREFIX)) throw new Error("not sealed");
+        const [iv, ct] = s.slice(PREFIX.length).split(".");
+        return JSON.parse(dec.decode(await subtle.decrypt({ name: "AES-GCM", iv: unb64(iv), additionalData: enc.encode(aad) }, K, unb64(ct))));
+      }
+      const aadCfg = (uid) => `wt|${uid}|cfg`, aadDay = (uid, date, dev) => `wt|${uid}|day|${date}|${dev}`;
+      /* ----- websites ----- */
+      function hostOf(url) {
+        try { const u = new URL(url); if (u.protocol !== "http:" && u.protocol !== "https:") return ""; let h = u.hostname.toLowerCase().replace(/\.$/, ""); if (h.startsWith("www.")) h = h.slice(4); return /^[a-z0-9.-]+$/.test(h) && h.length <= 100 && !/^\d+\.\d+\.\d+\.\d+$/.test(h) ? h : ""; } catch (e) { return ""; }
+      }
+      function cleanSite(t) {                                  /* what the user types in the app: "https://www.YouTube.com/watch?v=1" -> "youtube.com" */
+        t = String(t || "").trim().toLowerCase(); if (!t) return "";
+        if (!/^[a-z]+:\/\//.test(t)) t = "https://" + t;
+        const h = hostOf(t); return /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(h) ? h : "";
+      }
+      function ruleFor(host, sites) {                          /* "p" productive, "d" distracting, "" other. Longest matching rule wins ("docs.google.com" beats "google.com"). */
+        let best = "", cls = "";
+        for (const [rule, c] of Object.entries(sites || {})) if ((host === rule || host.endsWith("." + rule)) && rule.length > best.length && (c === "p" || c === "d")) { best = rule; cls = c; }
+        return cls;
+      }
+      function summarize(map, sites) {
+        const o = { p: 0, d: 0, n: 0, total: 0 };
+        for (const [h, sec] of Object.entries(map || {})) { const s = Math.max(0, Number(sec) || 0), c = ruleFor(h, sites) || "n"; o[c] += s; o.total += s; }
+        return o;
+      }
+      const pad = (n) => String(n).padStart(2, "0");
+      const dayKey = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+      const mergeMaps = (list) => { const m = {}; for (const x of list) for (const [h, s] of Object.entries(x || {})) m[h] = (m[h] || 0) + (Number(s) || 0); return m; };
+      /* adds time to the website that was in front, ignoring gaps longer than maxGap (sleeping laptop) */
+      function accrue(state, now, activeHost, maxGapMs = 120000) {
+        const st = state && typeof state === "object" ? state : {};
+        const day = dayKey(new Date(now)); st.days = st.days || {};
+        if (st.cur && st.cur.host && Number.isFinite(st.cur.t)) {
+          let ms = Math.min(Math.max(0, now - st.cur.t), maxGapMs), d = dayKey(new Date(st.cur.t));
+          if (d !== day) d = day;                               /* crossing midnight: credit to the new day, no more than the gap cap */
+          const m = (st.days[d] = st.days[d] || {}); m[st.cur.host] = (m[st.cur.host] || 0) + Math.round(ms / 1000);
+        }
+        st.cur = activeHost ? { host: activeHost, t: now } : null;
+        return st;
+      }
+      return { PREFIX, ITER, b64, unb64, newDataKey, wrap, unwrap, importK, seal, open, aadCfg, aadDay, hostOf, cleanSite, ruleFor, summarize, dayKey, mergeMaps, accrue };
+    })();
+    
+    
+    /* ================================================================================================================
+       WEB TIME (added): works with the DuoPrepare Web Time Chrome extension.
+       The extension records website name + minutes, sealed with a key only your password opens. This panel unlocks it
+       with your password (asked every session, never stored), shows daily graphs, and lets you sort sites into
+       productive / distracting. Download popup for the extension is here too.
+       ================================================================================================================ */
+    const DT_WT_ZIP = "duoprepare-webtime-extension.zip";
+    let dtWt = { K: null, uid: "", sites: {}, byDay: {}, seen: false };
+    const dtWtExtOn = () => document.documentElement.hasAttribute("data-dp-webtime");
+    const dtWtMin = (s) => { const m = Math.round((Number(s) || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`; };
+    function dtWtEl(tag, props, ...kids) { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "style") e.style.cssText = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids) if (c) e.append(c); return e; }
+    function dtWtEnsureBtn() {
+      let b = document.getElementById("dtWtBtn");
+      if (!currentUserId) { if (b) b.remove(); return; }
+      if (b || !logoutBtn || !logoutBtn.parentNode) return;
+      b = document.createElement("button"); b.id = "dtWtBtn"; b.type = "button"; b.className = logoutBtn.className; b.textContent = "🌐 Web time";
+      b.addEventListener("click", dtWtOpen); logoutBtn.parentNode.insertBefore(b, logoutBtn);
+    }
+    setInterval(dtWtEnsureBtn, 1500);
+    setTimeout(() => { try { if (currentUserId && !dtWtExtOn() && !localStorage.getItem("dtWtOffered")) { localStorage.setItem("dtWtOffered", "1"); dtWtShowDownload(); } } catch (e) { /* ignore */ } }, 9000);
+
+    function dtWtShell(title) {
+      const old = document.getElementById("dtWtBox"); if (old) old.remove();
+      const box = dtWtEl("div", { id: "dtWtBox", style: "position:fixed;inset:0;z-index:99998;display:grid;place-items:center;background:rgba(0,0,0,.6);padding:12px" });
+      const card = dtWtEl("div", { role: "dialog", "aria-modal": "true", "aria-label": title, style: "width:100%;max-width:640px;max-height:92vh;overflow:auto;background:Canvas;color:CanvasText;border:1px solid GrayText;border-radius:16px;padding:18px;box-shadow:0 12px 40px rgba(0,0,0,.45);font:15px/1.45 system-ui,sans-serif" });
+      box.addEventListener("click", (e) => { if (e.target === box) box.remove(); });
+      box.addEventListener("keydown", (e) => { if (e.key === "Escape") box.remove(); });
+      box.append(card); document.body.append(box); return card;
+    }
+    const dtWtBtn = (label, fn, primary) => dtWtEl("button", { type: "button", text: label, onclick: fn, style: `padding:9px 14px;border-radius:10px;border:1px solid ${primary ? "#2563eb" : "GrayText"};background:${primary ? "#2563eb" : "transparent"};color:${primary ? "#fff" : "inherit"};cursor:pointer;font:inherit;margin:4px 6px 4px 0` });
+
+    function dtWtShowDownload() {
+      const c = dtWtShell("Get the Web Time extension");
+      c.append(dtWtEl("h2", { text: "🌐 Get the DuoPrepare Web Time extension", style: "margin:0 0 8px;font-size:19px" }),
+        dtWtEl("p", { text: "It shows how many minutes you spend on each website, so you can see what is productive and what is distracting. Only the website name and minutes are saved, and they are encrypted with your password. It only works in Chrome (and Edge, Brave) on a computer." }),
+        dtWtEl("a", { href: DT_WT_ZIP, download: DT_WT_ZIP, text: "⬇ Download the extension (.zip)", style: "display:inline-block;padding:10px 16px;border-radius:10px;background:#2563eb;color:#fff;text-decoration:none;font-weight:600;margin:6px 0 12px" }));
+      const steps = ["Unzip the downloaded file. You get a folder called duoprepare-webtime.", "In Chrome, open a new tab and type chrome://extensions (copy it with the button below).", "Turn on Developer mode (switch at the top right).", "Click Load unpacked and choose the duoprepare-webtime folder. It loads by itself every time Chrome starts.", "Click the puzzle icon in Chrome, pin DuoPrepare Web Time, open it and log in with your DuoPrepare login ID and password.", "Tick the consent box. Tracking starts. Come back here and tap Web time to see your graphs."];
+      const ol = dtWtEl("ol", { style: "padding-left:20px;margin:0 0 10px" }); steps.forEach((t) => ol.append(dtWtEl("li", { text: t, style: "margin:4px 0" })));
+      c.append(ol,
+        dtWtBtn("Copy chrome://extensions", async () => { try { await navigator.clipboard.writeText("chrome://extensions"); showToast("Copied", "Paste it in a new Chrome tab."); } catch (e) { showToast("Copy", "Type chrome://extensions in a new tab."); } }),
+        dtWtBtn("Not now", () => document.getElementById("dtWtBox").remove()),
+        dtWtEl("p", { text: dtWtExtOn() ? "✅ Extension detected in this browser." : "Chrome does not allow a website to install an extension for you, so the steps above are needed once.", style: "font-size:13px;opacity:.8;margin:10px 0 0" }));
+    }
+
+    async function dtWtUnlock(pw, msgEl) {
+      const uid = currentUserId, lid = "__wt__" + uid, lk = await dtLockCheck(lid);
+      if (lk.locked) { msgEl.textContent = dtLockMsg(lk.ms); return false; }
+      const node = (await get(dtGR(`webTime/${uid}`))).val();
+      if (!node || !node.wrap) { msgEl.textContent = "No web-time data yet. Install the extension, log in there, and browse for a few minutes."; return false; }
+      let raw; try { raw = await DtWT.unwrap(uid, pw, node.wrap); } catch (e) { const f = await dtLockFail(lid); msgEl.textContent = f.locked ? dtLockMsg(f.ms) : `Wrong password, or you changed your password since the extension was set up (then log in to the extension again). ${f.left} attempt(s) left.`; return false; }
+      await dtLockClear(lid); dtWt.K = await DtWT.importK(raw); dtWt.uid = uid; await dtWtLoad(node); return true;
+    }
+    async function dtWtLoad(node) {
+      node = node || (await get(dtGR(`webTime/${dtWt.uid}`))).val() || {}; const uid = dtWt.uid;
+      dtWt.sites = {}; try { if (node.cfg) { const c = await DtWT.open(dtWt.K, node.cfg, DtWT.aadCfg(uid)); dtWt.sites = c.sites || {}; } } catch (e) { /* none yet */ }
+      dtWt.byDay = {};
+      for (const [date, devs] of Object.entries(node.days || {})) { const maps = []; for (const [dev, s] of Object.entries(devs || {})) { try { maps.push(await DtWT.open(dtWt.K, s, DtWT.aadDay(uid, date, dev))); } catch (e) { /* skip unreadable */ } } dtWt.byDay[date] = DtWT.mergeMaps(maps); }
+    }
+    async function dtWtSaveSites() { await set(dtGR(`webTime/${dtWt.uid}/cfg`), await DtWT.seal(dtWt.K, { sites: dtWt.sites, at: dtNow() }, DtWT.aadCfg(dtWt.uid))); }
+
+    function dtWtOpen() {
+      if (!currentUserId) return;
+      if (dtWt.K && dtWt.uid === currentUserId) return dtWtDash();
+      dtWt.K = null; const c = dtWtShell("Web time");
+      const msg = dtWtEl("p", { role: "alert", style: "color:#c0392b;min-height:20px;margin:6px 0" });
+      const pw = dtWtEl("input", { type: "password", autocomplete: "current-password", placeholder: "Your DuoPrepare password", style: "width:100%;box-sizing:border-box;padding:11px;font-size:16px;border-radius:10px;border:1px solid GrayText;background:Field;color:FieldText" });
+      const go = async () => { go.disabled = true; msg.textContent = "Unlocking…"; try { if (await dtWtUnlock(pw.value, msg)) { pw.value = ""; dtWtDash(); } } catch (e) { msg.textContent = "Could not load. Check your internet."; } };
+      pw.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+      c.append(dtWtEl("h2", { text: "🌐 Web time", style: "margin:0 0 6px;font-size:19px" }),
+        dtWtEl("p", { text: "Your browsing time is encrypted. Type your password to unlock it. It is not stored." }), pw, msg,
+        dtWtBtn("Unlock", go, true), dtWtBtn("Get the extension", dtWtShowDownload), dtWtBtn("Close", () => document.getElementById("dtWtBox").remove()));
+      if (!dtWtExtOn()) c.append(dtWtEl("p", { text: "The extension was not detected in this browser. If you use it on another computer, that is fine.", style: "font-size:13px;opacity:.8" }));
+      setTimeout(() => pw.focus(), 50);
+    }
+
+    const DT_WT_COL = { p: "#1f9d57", d: "#e0483a", n: "#8a93a3" };
+    function dtWtChart(days) {
+      const W = 600, H = 200, padL = 8, padB = 34, padT = 22, n = days.length, bw = (W - padL * 2) / n, sums = days.map((d) => DtWT.summarize(dtWt.byDay[d.key] || {}, dtWt.sites)), max = Math.max(3600, ...sums.map((x) => x.total));
+      const NS = "http://www.w3.org/2000/svg", svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", "Daily web time: productive, distracting and other"); svg.style.cssText = "width:100%;height:auto;display:block";
+      const mk = (t, a, txt) => { const e = document.createElementNS(NS, t); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); if (txt != null) e.textContent = txt; return e; };
+      svg.append(mk("text", { x: padL, y: 12, "font-size": 11, fill: "currentColor", opacity: ".7" }, `Tallest bar = ${dtWtMin(max)}`));
+      days.forEach((d, i) => {
+        const x = padL + i * bw + bw * 0.12, w = bw * 0.76; let y = H - padB; const t = sums[i], g = mk("g", {}); g.append(mk("title", {}, `${d.label}: productive ${dtWtMin(t.p)}, distracting ${dtWtMin(t.d)}, other ${dtWtMin(t.n)}`));
+        for (const c of ["p", "d", "n"]) { const h = ((H - padB - padT) * t[c]) / max; if (h > 0) { y -= h; g.append(mk("rect", { x, y, width: w, height: h, fill: DT_WT_COL[c], rx: 2 })); } }
+        if (t.total > 0) g.append(mk("text", { x: x + w / 2, y: y - 4, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, dtWtMin(t.total)));
+        g.append(mk("text", { x: x + w / 2, y: H - 18, "text-anchor": "middle", "font-size": 10, fill: "currentColor" }, d.short), mk("text", { x: x + w / 2, y: H - 6, "text-anchor": "middle", "font-size": 9, fill: "currentColor", opacity: ".65" }, d.day)); svg.append(g);
+      });
+      svg.append(mk("line", { x1: padL, x2: W - padL, y1: H - padB, y2: H - padB, stroke: "currentColor", opacity: ".3" })); return svg;
+    }
+    function dtWtDash() {
+      const c = dtWtShell("Web time"); const today = DtWT.dayKey(), days = [];
+      for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push({ key: DtWT.dayKey(d), short: d.toLocaleDateString(undefined, { weekday: "short" }), day: String(d.getDate()), label: d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "short" }) }); }
+      const tod = DtWT.summarize(dtWt.byDay[today] || {}, dtWt.sites), wk = DtWT.summarize(DtWT.mergeMaps(days.slice(-7).map((d) => dtWt.byDay[d.key] || {})), dtWt.sites);
+      const head = dtWtEl("div", { style: "display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px" }, dtWtEl("h2", { text: "🌐 Web time", style: "margin:0;font-size:19px" }),
+        dtWtEl("div", null, dtWtBtn("Refresh", async () => { await dtWtLoad(); dtWtDash(); }), dtWtBtn("Extension", dtWtShowDownload), dtWtBtn("Lock", () => { dtWt.K = null; document.getElementById("dtWtBox").remove(); }), dtWtBtn("Close", () => document.getElementById("dtWtBox").remove())));
+      const tile = (label, v, col) => dtWtEl("div", { style: `border:1px solid GrayText;border-top:4px solid ${col};border-radius:10px;padding:8px 10px` }, dtWtEl("small", { text: label, style: "display:block;opacity:.75" }), dtWtEl("b", { text: v, style: "font-size:19px" }));
+      const tiles = (t, title) => dtWtEl("div", null, dtWtEl("h3", { text: title, style: "margin:12px 0 6px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtEl("div", { style: "display:grid;grid-template-columns:repeat(3,1fr);gap:8px" }, tile("Productive", dtWtMin(t.p), DT_WT_COL.p), tile("Distracting", dtWtMin(t.d), DT_WT_COL.d), tile("Other", dtWtMin(t.n), DT_WT_COL.n)),
+        dtWtEl("p", { text: t.p + t.d > 0 ? `Focus: ${Math.round((100 * t.p) / (t.p + t.d))}% of your sorted time was productive.` : "Sort your sites below to see your focus score.", style: "margin:6px 0 0;font-size:13px;opacity:.85" }));
+      const legend = dtWtEl("div", { style: "font-size:12px;opacity:.85;margin:4px 0" }); for (const [k, l] of [["p", "Productive"], ["d", "Distracting"], ["n", "Other"]]) legend.append(dtWtEl("span", { style: `display:inline-block;width:10px;height:10px;border-radius:2px;background:${DT_WT_COL[k]};margin:0 5px 0 0` }), dtWtEl("span", { text: l, style: "margin-right:12px" }));
+      c.append(head, tiles(tod, "Today"), tiles(wk, "Last 7 days"), dtWtEl("h3", { text: "Last 14 days", style: "margin:14px 0 4px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtChart(days), legend);
+      // sites
+      const totals = DtWT.mergeMaps(days.map((d) => dtWt.byDay[d.key] || {})), all = new Set([...Object.keys(totals), ...Object.keys(dtWt.sites)]), rows = [...all].sort((a, b) => (totals[b] || 0) - (totals[a] || 0));
+      c.append(dtWtEl("h3", { text: "Your sites (14 days)", style: "margin:14px 0 4px;font-size:13px;opacity:.75;text-transform:uppercase;letter-spacing:.04em" }), dtWtEl("p", { text: "Choose for each site. A rule for google.com also covers docs.google.com unless you set docs.google.com on its own.", style: "font-size:13px;opacity:.8;margin:0 0 6px" }));
+      const table = dtWtEl("div", { style: "display:grid;gap:4px" });
+      const sel = (host) => { const s = dtWtEl("select", { "aria-label": `Type for ${host}`, style: "padding:6px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }); for (const [v, l] of [["", "Other"], ["p", "Productive"], ["d", "Distracting"]]) { const o = dtWtEl("option", { value: v, text: l }); if ((dtWt.sites[host] || "") === v) o.selected = true; s.append(o); }
+        s.addEventListener("change", async () => { if (s.value) dtWt.sites[host] = s.value; else delete dtWt.sites[host]; try { await dtWtSaveSites(); showToast("Saved", host + " updated. The extension picks it up within 5 minutes."); } catch (e) { showToast("Not saved", "Check your internet."); } }); return s; };
+      for (const h of rows.slice(0, 60)) table.append(dtWtEl("div", { style: "display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid GrayText;padding:4px 0" }, dtWtEl("span", { text: `${h}  ·  ${dtWtMin(totals[h] || 0)}`, style: "word-break:break-all" }), sel(h)));
+      if (!rows.length) table.append(dtWtEl("p", { text: "No sites yet. Browse for a few minutes with the extension on, then tap Refresh.", style: "opacity:.8" }));
+      const add = dtWtEl("input", { placeholder: "Add a site, e.g. instagram.com", style: "flex:1;min-width:160px;padding:9px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }), addT = dtWtEl("select", { "aria-label": "Type", style: "padding:9px;border-radius:8px;border:1px solid GrayText;background:Field;color:FieldText" }, dtWtEl("option", { value: "d", text: "Distracting" }), dtWtEl("option", { value: "p", text: "Productive" }));
+      const addBtn = dtWtBtn("Add", async () => { const h = DtWT.cleanSite(add.value); if (!h) { showToast("Add a site", "Type a website like youtube.com"); return; } dtWt.sites[h] = addT.value; try { await dtWtSaveSites(); } catch (e) { showToast("Not saved", "Check your internet."); } dtWtDash(); }, true);
+      c.append(table, dtWtEl("div", { style: "display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center" }, add, addT, addBtn),
+        dtWtEl("p", { text: "Only website names and minutes are stored, encrypted, for 30 days. Nothing about pages, searches or what you type.", style: "font-size:12px;opacity:.7;margin:12px 0 0" }));
+    }
+    /* ===== end of web time ===== */
 
     state = defaultState();
     listenToFirebase();
