@@ -23434,20 +23434,20 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
       const R = () => { sd |= 0; sd = (sd + 0x6D2B79F5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
       const f = (n) => Math.round(n * 10) / 10, rr = (a, b) => a + R() * (b - a);
       const ridge = (x, k) => 470 + k + 20 * Math.sin(x / 140 + k) + 11 * Math.sin(x / 51 + 2 * k) + 6 * Math.sin(x / 23);
-      let stars = ""; for (let i = 0; i < 80; i++) { const y = 400 * Math.pow(R(), 1.7), x = R() * 1440, r = 0.5 + R() * 1.15; stars += `<circle class="st" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" style="animation-delay:${f(-R() * 9)}s;animation-duration:${f(3 + R() * 6)}s"/>`; }
+      let stars = ""; for (let i = 0; i < 80; i++) { const y = 400 * Math.pow(R(), 1.7), x = R() * 1440, r = 0.5 + R() * 1.15; stars += `<circle class="pnd-st" cx="${f(x)}" cy="${f(y)}" r="${f(r)}" style="animation-delay:${f(-R() * 9)}s;animation-duration:${f(3 + R() * 6)}s"/>`; }
       const hill = (k, fill) => { let d = `M0,560 L0,${f(ridge(0, k))}`; for (let x = 12; x <= 1452; x += 12) d += ` L${x},${f(ridge(x, k))}`; return `<path d="${d} L1440,560Z" fill="${fill}"/>`; };
       let pines = ""; for (let x = -10; x < 1450; x += rr(13, 26)) { const y = ridge(x, 14) + 3, h = rr(18, 52), w = h * rr(0.34, 0.48); pines += `M${f(x)},${f(y)} L${f(x + w / 2)},${f(y - h)} L${f(x + w)},${f(y)} `; }
-      let waves = ""; for (let i = 0; i < 16; i++) { const y = 520 + i * 24 + R() * 10, x = -200 + R() * 400, len = 240 + R() * 260; let d = `M${f(x)},${f(y)}`; for (let s = 0; s < len; s += 60) d += ` q15,${f(-2 - R() * 3)} 30,0 t30,0`; waves += `<path class="wv" d="${d}" style="animation-duration:${f(22 + R() * 30)}s;animation-delay:${f(-R() * 30)}s;opacity:${f(0.05 + R() * 0.07)}"/>`; }
-      let refl = ""; for (let i = 0; i < 10; i++) { const w = 8 + i * 6 + R() * 22, y = 520 + i * 15; refl += `<rect class="rf" x="${f(880 - w / 2)}" y="${y}" width="${f(w)}" height="${f(2 + i * 0.15)}" rx="1.5" style="animation-delay:${f(-R() * 6)}s;animation-duration:${f(3.5 + R() * 3)}s"/>`; }
-      const pad = (x, y, s, rot, d) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="pad" style="animation-duration:${d}s;animation-delay:${f(-R() * d)}s"><g transform="rotate(${rot})" filter="url(#dtRough)"><path d="M0,0 L44,0 A44,16 0 1 1 42.5,-3.4 Z" fill="url(#padg)" stroke="#0a2a1e" stroke-width="1"/><path d="M0,0 L30,9 M0,0 L-30,8 M0,0 L-6,15 M0,0 L-28,-8 M0,0 L8,-14 M0,0 L-14,-14" stroke="#2f7a52" stroke-opacity=".55" stroke-width=".9" fill="none"/></g></g><ellipse class="pr" cx="0" cy="3" rx="52" ry="19" fill="none" stroke="#bfe9d2" stroke-opacity=".18" style="animation-delay:${f(-R() * 8)}s"/></g>`;
+      let waves = ""; for (let i = 0; i < 16; i++) { const y = 520 + i * 24 + R() * 10, x = -200 + R() * 400, len = 240 + R() * 260; let d = `M${f(x)},${f(y)}`; for (let s = 0; s < len; s += 60) d += ` q15,${f(-2 - R() * 3)} 30,0 t30,0`; waves += `<path class="pnd-wv" d="${d}" style="animation-duration:${f(22 + R() * 30)}s;animation-delay:${f(-R() * 30)}s;opacity:${f(0.05 + R() * 0.07)}"/>`; }
+      let refl = ""; for (let i = 0; i < 10; i++) { const w = 8 + i * 6 + R() * 22, y = 520 + i * 15; refl += `<rect class="pnd-rf" x="${f(880 - w / 2)}" y="${y}" width="${f(w)}" height="${f(2 + i * 0.15)}" rx="1.5" style="animation-delay:${f(-R() * 6)}s;animation-duration:${f(3.5 + R() * 3)}s"/>`; }
+      const pad = (x, y, s, rot, d) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="pnd-pad" style="animation-duration:${d}s;animation-delay:${f(-R() * d)}s"><g transform="rotate(${rot})" filter="url(#dtRough)"><path d="M0,0 L44,0 A44,16 0 1 1 42.5,-3.4 Z" fill="url(#padg)" stroke="#0a2a1e" stroke-width="1"/><path d="M0,0 L30,9 M0,0 L-30,8 M0,0 L-6,15 M0,0 L-28,-8 M0,0 L8,-14 M0,0 L-14,-14" stroke="#2f7a52" stroke-opacity=".55" stroke-width=".9" fill="none"/></g></g><ellipse class="pnd-pr" cx="0" cy="3" rx="52" ry="19" fill="none" stroke="#bfe9d2" stroke-opacity=".18" style="animation-delay:${f(-R() * 8)}s"/></g>`;
       const pads = [[470, 650, 1.0, 20], [640, 604, 0.62, -35], [1040, 616, 0.86, 12], [1180, 706, 1.15, 38], [300, 766, 1.35, -18], [690, 800, 1.05, 6], [1010, 836, 1.45, -40], [180, 660, 0.78, 28], [1330, 640, 0.7, -12]].map((p, i) => pad(p[0], p[1], p[2], p[3], f(7 + (i % 4) * 2.2))).join("");
-      const drop = (x, y, d) => `<g transform="translate(${x} ${y})"><ellipse class="rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${d}s"/><ellipse class="rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${f(d + 1.4)}s"/><ellipse class="rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${f(d + 2.8)}s"/></g>`;
-      const petals = (n, spread, len, fill, layer) => { let s = ""; for (let i = 0; i < n; i++) { const a = n === 1 ? 0 : -spread + (2 * spread * i) / (n - 1), jit = rr(-4, 4); s += `<path class="pt" d="M0,0 C-13,-9 -15,-${f(len * 0.62)} 0,-${len} C15,-${f(len * 0.62)} 13,-9 0,0Z" fill="${fill}" stroke="#7a3b57" stroke-opacity=".28" stroke-width=".8" transform="rotate(${f(a + jit)})" style="--a:${f(a + jit)};--l:${layer}"/>`; } return s; };
-      const lotus = `<g transform="translate(820 722) scale(1.4)"><ellipse cx="0" cy="8" rx="132" ry="24" fill="#02100a" opacity=".55"/><ellipse class="halo" cx="0" cy="-30" rx="150" ry="110" fill="url(#lotusGlow)"/><g class="lotus"><ellipse class="mt-lhit" cx="0" cy="-42" rx="128" ry="86" fill="transparent"/>${petals(9, 82, 74, "url(#petOut)", 1)}${petals(7, 60, 62, "url(#petMid)", 2)}${petals(5, 38, 48, "url(#petIn)", 3)}<g class="stam"><circle cx="0" cy="-16" r="9" fill="#f4c542"/><circle cx="-5" cy="-19" r="2" fill="#fff3b8"/><circle cx="5" cy="-18" r="1.6" fill="#fff3b8"/><circle cx="0" cy="-23" r="1.8" fill="#fff3b8"/></g></g></g>`;
-      const reed = (x, h, lean, sw, dur, tail) => { const x1 = x + lean * 0.35, x2 = x + lean * 0.8, x3 = x + lean, y = 905; const head = tail ? `<rect x="${f(x3 - 5)}" y="${f(y - h - 6)}" width="10" height="${f(48 + R() * 22)}" rx="5" fill="#3a2418" transform="rotate(${f(lean / 14)} ${f(x3)} ${f(y - h)})"/><path d="M${f(x3)},${f(y - h - 6)} l0,-24" stroke="#233f2e" stroke-width="2"/>` : ""; let blades = ""; for (let i = 0; i < 3; i++) { const bh = h * rr(0.5, 0.85), dx = rr(-70, 70); blades += `<path d="M${f(x - 3)},${y} Q${f(x + dx * 0.35)},${f(y - bh * 0.55)} ${f(x + dx)},${f(y - bh)} Q${f(x + dx * 0.45 + 5)},${f(y - bh * 0.5)} ${f(x + 5)},${y}Z" fill="#12362a" opacity=".92"/>`; } return `<g class="reed" style="animation-duration:${dur}s;animation-delay:${f(-R() * dur)}s;transform-origin:${f(x)}px 905px">${blades}<path d="M${f(x)},${y} C${f(x1)},${f(y - h * 0.35)} ${f(x2)},${f(y - h * 0.7)} ${f(x3)},${f(y - h)}" fill="none" stroke="#16402f" stroke-width="${sw}" stroke-linecap="round"/>${head}</g>`; };
+      const drop = (x, y, d) => `<g transform="translate(${x} ${y})"><ellipse class="pnd-rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${d}s"/><ellipse class="pnd-rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${f(d + 1.4)}s"/><ellipse class="pnd-rp" rx="10" ry="3.4" fill="none" stroke="#d9f6e7" style="animation-delay:${f(d + 2.8)}s"/></g>`;
+      const petals = (n, spread, len, fill, layer) => { let s = ""; for (let i = 0; i < n; i++) { const a = n === 1 ? 0 : -spread + (2 * spread * i) / (n - 1), jit = rr(-4, 4); s += `<path class="pnd-pt" d="M0,0 C-13,-9 -15,-${f(len * 0.62)} 0,-${len} C15,-${f(len * 0.62)} 13,-9 0,0Z" fill="${fill}" stroke="#7a3b57" stroke-opacity=".28" stroke-width=".8" transform="rotate(${f(a + jit)})" style="--a:${f(a + jit)};--l:${layer}"/>`; } return s; };
+      const lotus = `<g transform="translate(820 722) scale(1.4)"><ellipse cx="0" cy="8" rx="132" ry="24" fill="#02100a" opacity=".55"/><ellipse class="pnd-halo" cx="0" cy="-30" rx="150" ry="110" fill="url(#lotusGlow)"/><g class="pnd-lotus"><ellipse class="pnd-lhit" cx="0" cy="-42" rx="128" ry="86" fill="transparent"/>${petals(9, 82, 74, "url(#petOut)", 1)}${petals(7, 60, 62, "url(#petMid)", 2)}${petals(5, 38, 48, "url(#petIn)", 3)}<g class="pnd-stam"><circle cx="0" cy="-16" r="9" fill="#f4c542"/><circle cx="-5" cy="-19" r="2" fill="#fff3b8"/><circle cx="5" cy="-18" r="1.6" fill="#fff3b8"/><circle cx="0" cy="-23" r="1.8" fill="#fff3b8"/></g></g></g>`;
+      const reed = (x, h, lean, sw, dur, tail) => { const x1 = x + lean * 0.35, x2 = x + lean * 0.8, x3 = x + lean, y = 905; const head = tail ? `<rect x="${f(x3 - 5)}" y="${f(y - h - 6)}" width="10" height="${f(48 + R() * 22)}" rx="5" fill="#3a2418" transform="rotate(${f(lean / 14)} ${f(x3)} ${f(y - h)})"/><path d="M${f(x3)},${f(y - h - 6)} l0,-24" stroke="#233f2e" stroke-width="2"/>` : ""; let blades = ""; for (let i = 0; i < 3; i++) { const bh = h * rr(0.5, 0.85), dx = rr(-70, 70); blades += `<path d="M${f(x - 3)},${y} Q${f(x + dx * 0.35)},${f(y - bh * 0.55)} ${f(x + dx)},${f(y - bh)} Q${f(x + dx * 0.45 + 5)},${f(y - bh * 0.5)} ${f(x + 5)},${y}Z" fill="#12362a" opacity=".92"/>`; } return `<g class="pnd-reed" style="animation-duration:${dur}s;animation-delay:${f(-R() * dur)}s;transform-origin:${f(x)}px 905px">${blades}<path d="M${f(x)},${y} C${f(x1)},${f(y - h * 0.35)} ${f(x2)},${f(y - h * 0.7)} ${f(x3)},${f(y - h)}" fill="none" stroke="#16402f" stroke-width="${sw}" stroke-linecap="round"/>${head}</g>`; };
       let reeds = ""; [[40, 520, 40, 5, 7.5, 1], [96, 640, -30, 4, 9.2, 0], [150, 470, 50, 5, 6.4, 1], [214, 560, 20, 3.5, 8.3, 1], [272, 400, -24, 3.5, 7.1, 0], [330, 330, 34, 3, 6.7, 1], [548, 250, -18, 3, 8.8, 1], [586, 210, 22, 3, 7.7, 0], [902, 230, 20, 3, 8.1, 1], [940, 280, -26, 3, 6.9, 0], [1150, 360, -44, 3.5, 7.9, 1], [1210, 560, 30, 4.5, 6.6, 1], [1270, 470, -50, 4, 8.6, 0], [1330, 660, 36, 5, 9.4, 1], [1390, 520, -34, 5, 7.3, 1]].forEach((r) => { reeds += reed(...r); });
-      const tag = `<g class="tag" style="transform-origin:1262px 236px"><path d="M1262,236 L1262,258" stroke="#cdbb8b" stroke-width="1.6"/><g filter="url(#dtRough)" transform="translate(1262 258) rotate(-5)"><rect x="-58" y="0" width="116" height="50" rx="4" fill="#8a6a45" stroke="#4b351f" stroke-width="2"/><path d="M-50,12 L50,10 M-50,25 L50,27 M-48,40 L48,38" stroke="#6d5233" stroke-width="1" opacity=".6"/><circle cx="-48" cy="6" r="2" fill="#2d1f12"/><circle cx="48" cy="6" r="2" fill="#2d1f12"/><text x="0" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15" fill="#f2e6c8">resting</text><text x="0" y="40" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="12.5" fill="#f2e6c8" opacity=".85">back soon</text></g></g>`;
-      return `<svg class="mt-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+      const tag = `<g class="pnd-tag" style="transform-origin:1262px 236px"><path d="M1262,236 L1262,258" stroke="#cdbb8b" stroke-width="1.6"/><g filter="url(#dtRough)" transform="translate(1262 258) rotate(-5)"><rect x="-58" y="0" width="116" height="50" rx="4" fill="#8a6a45" stroke="#4b351f" stroke-width="2"/><path d="M-50,12 L50,10 M-50,25 L50,27 M-48,40 L48,38" stroke="#6d5233" stroke-width="1" opacity=".6"/><circle cx="-48" cy="6" r="2" fill="#2d1f12"/><circle cx="48" cy="6" r="2" fill="#2d1f12"/><text x="0" y="22" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="15" fill="#f2e6c8">resting</text><text x="0" y="40" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-size="12.5" fill="#f2e6c8" opacity=".85">back soon</text></g></g>`;
+      return `<svg class="pnd-scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
     <defs>
     <radialGradient id="moonG" cx="38%" cy="34%" r="75%"><stop offset="0" stop-color="#fffbe9"/><stop offset=".6" stop-color="#f1e6b8"/><stop offset="1" stop-color="#cdbd86"/></radialGradient>
     <radialGradient id="moonHalo"><stop offset="0" stop-color="#f6e9b0" stop-opacity=".42"/><stop offset=".45" stop-color="#cdbd86" stop-opacity=".12"/><stop offset="1" stop-color="#cdbd86" stop-opacity="0"/></radialGradient>
@@ -23461,13 +23461,13 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
     <filter id="dtRough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" xChannelSelector="R" yChannelSelector="G"/></filter>
     <clipPath id="waterClip"><rect x="0" y="500" width="1440" height="400"/></clipPath>
     </defs>
-    <g class="lay far">${stars}
-    <circle class="mh" cx="880" cy="150" r="170" fill="url(#moonHalo)"/>
+    <g class="pnd-lay pnd-far">${stars}
+    <circle class="pnd-mh" cx="880" cy="150" r="170" fill="url(#moonHalo)"/>
     <circle cx="880" cy="150" r="46" fill="url(#moonG)"/><circle cx="866" cy="140" r="9" fill="#cdbd86" opacity=".38"/><circle cx="893" cy="162" r="6" fill="#cdbd86" opacity=".34"/><circle cx="889" cy="132" r="4" fill="#cdbd86" opacity=".3"/>
     ${hill(-26, "#0c2a20")}${hill(0, "#081f17")}<path d="${pines}" fill="#06160f"/></g>
-    <g class="lay mid"><rect x="0" y="500" width="1440" height="400" fill="url(#wg)"/><g clip-path="url(#waterClip)" fill="none" stroke="#c9f2dd" stroke-width="1.4">${waves}</g><g fill="#f6e9b0" opacity=".5" clip-path="url(#waterClip)">${refl}</g></g>
-    <g class="lay near">${pads}${drop(560, 724, -1.2)}${drop(950, 770, -3.1)}${drop(690, 654, -2)}${drop(1110, 668, -0.4)}${lotus}</g>
-    <g class="lay fore">${reeds}${tag}</g>
+    <g class="pnd-lay pnd-mid"><rect x="0" y="500" width="1440" height="400" fill="url(#wg)"/><g clip-path="url(#waterClip)" fill="none" stroke="#c9f2dd" stroke-width="1.4">${waves}</g><g fill="#f6e9b0" opacity=".5" clip-path="url(#waterClip)">${refl}</g></g>
+    <g class="pnd-lay pnd-near">${pads}${drop(560, 724, -1.2)}${drop(950, 770, -3.1)}${drop(690, 654, -2)}${drop(1110, 668, -0.4)}${lotus}</g>
+    <g class="pnd-lay pnd-fore">${reeds}${tag}</g>
     <rect x="0" y="640" width="1440" height="260" fill="url(#fadeB)"/>
     </svg>`;
     }
@@ -23482,88 +23482,89 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
 .dtm-lbl{display:block;font-weight:800;font-size:13px;margin:10px 0 6px}
 `;
     const DT_MAINT_CSS = `
-#dtMaint{position:fixed;inset:0;z-index:100050;overflow:hidden;color:#eaf4ed;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(110% 80% at 64% 4%,#1c4e3a 0%,#0d2c20 38%,#05130d 78%);opacity:0;transition:opacity .8s ease;-webkit-font-smoothing:antialiased;--px:0;--py:0}
-#dtMaint.on{opacity:1}#dtMaint *{box-sizing:border-box}
+#dtMaint{touch-action:manipulation;position:fixed;inset:0;z-index:100050;overflow:hidden;color:#eaf4ed;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(110% 80% at 64% 4%,#1c4e3a 0%,#0d2c20 38%,#05130d 78%);opacity:0;transition:opacity .8s ease;-webkit-font-smoothing:antialiased;--px:0;--py:0}
+#dtMaint.pnd-on{opacity:1}#dtMaint *{box-sizing:border-box}
+#dtMaint .pnd-scene{pointer-events:none}#dtMaint .pnd-scene .pnd-lotus{pointer-events:auto}
 @property --o{syntax:'<number>';inherits:true;initial-value:1}
-#dtMaint .mt-scene{position:absolute;inset:0;width:100%;height:100%}
-#dtMaint .lay{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
-#dtMaint .lay.far{transform:translate(calc(var(--px)*-5px),calc(var(--py)*-3px))}#dtMaint .lay.mid{transform:translate(calc(var(--px)*-9px),calc(var(--py)*-5px))}
-#dtMaint .lay.near{transform:translate(calc(var(--px)*-16px),calc(var(--py)*-8px))}#dtMaint .lay.fore{transform:translate(calc(var(--px)*-30px),calc(var(--py)*-12px))}
-#dtMaint .st{fill:#fff8e1;opacity:.5;animation:mtTw 5s ease-in-out infinite}
-@keyframes mtTw{0%,100%{opacity:.12}50%{opacity:1}}
-#dtMaint .mh{transform-origin:880px 150px;animation:mtHalo 10s ease-in-out infinite}
-@keyframes mtHalo{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
-#dtMaint .wv{fill:none;animation:mtDrift ease-in-out infinite alternate}
-@keyframes mtDrift{from{transform:translateX(0)}to{transform:translateX(-70px)}}
-#dtMaint .rf{transform-box:fill-box;transform-origin:center;animation:mtRf ease-in-out infinite}
-@keyframes mtRf{0%,100%{transform:scaleX(1);opacity:.75}50%{transform:scaleX(.5) translateX(8px);opacity:.2}}
-#dtMaint .pad{animation:mtBob ease-in-out infinite alternate}
-@keyframes mtBob{0%{transform:translate(-2px,1px) rotate(-1.4deg)}100%{transform:translate(2px,-1.6px) rotate(1.8deg)}}
-#dtMaint .pr{transform-box:fill-box;transform-origin:center;animation:mtPr 7s ease-in-out infinite}
-@keyframes mtPr{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.14);opacity:.12}}
-#dtMaint .rp{transform-box:fill-box;transform-origin:center;opacity:0;animation:mtRp 4.6s ease-out infinite}
-@keyframes mtRp{0%{transform:scale(.2);opacity:0}12%{opacity:.75}100%{transform:scale(3.6);opacity:0}}
-#dtMaint .reed{animation:mtSway ease-in-out infinite alternate}
-@keyframes mtSway{from{transform:rotate(-1.6deg)}to{transform:rotate(2.1deg)}}
-#dtMaint .tag{animation:mtSwing 5.8s ease-in-out infinite alternate}
-@keyframes mtSwing{from{transform:rotate(-4deg)}to{transform:rotate(4.5deg)}}
-#dtMaint .pt{--o:1;transform-box:fill-box;transform-origin:50% 100%;transform:rotate(calc(var(--a)*var(--o)*1deg)) scaleY(calc(.4 + .6*var(--o)));animation:mtBloom 18s ease-in-out infinite;animation-delay:calc(var(--l)*.55s);transition:--o 1.8s ease}
-@keyframes mtBloom{0%,6%{--o:.08}36%,66%{--o:1}100%{--o:.08}}
-#dtMaint .stam{transform-box:fill-box;transform-origin:center;animation:mtStam 6s ease-in-out infinite}
-@keyframes mtStam{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
-#dtMaint .halo{transform-box:fill-box;transform-origin:center;animation:mtHalo 9s ease-in-out infinite}
-.mt-mist{position:absolute;left:-20%;width:140%;height:34%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(190,235,215,.16),transparent 70%);animation:mtMist 60s ease-in-out infinite alternate}
-.mt-mist.m1{top:46%}.mt-mist.m2{top:62%;height:30%;animation-duration:82s;animation-direction:alternate-reverse;opacity:.8}
-@keyframes mtMist{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
-.mt-ff{position:absolute;inset:0;pointer-events:none}
-.ff{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;animation:ffMove var(--d) ease-in-out infinite;animation-delay:var(--dl)}
-.ff i{display:block;width:100%;height:100%;border-radius:50%;background:#ffe9a0;box-shadow:0 0 6px 2px rgba(255,222,120,.85),0 0 18px 7px rgba(255,200,80,.35);animation:ffGlow var(--g) ease-in-out infinite;animation-delay:var(--dl)}
-@keyframes ffMove{0%,100%{transform:translate(0,0)}22%{transform:translate(var(--ax),var(--ay))}48%{transform:translate(var(--bx),var(--by))}74%{transform:translate(var(--cx),var(--cy))}}
-@keyframes ffGlow{0%,100%{opacity:.05;transform:scale(.6)}18%{opacity:1;transform:scale(1)}46%{opacity:.25;transform:scale(.75)}70%{opacity:.95;transform:scale(1)}}
-.mt-dfly{position:absolute;left:0;top:0;width:34px;height:20px;offset-rotate:auto;offset-distance:0%;opacity:0;pointer-events:none;animation:mtFly 52s linear infinite;animation-delay:6s}
-@keyframes mtFly{0%{offset-distance:0%;opacity:0}58%{offset-distance:0%;opacity:0}60%{opacity:1}97%{opacity:1}99%{offset-distance:100%;opacity:0}100%{offset-distance:100%;opacity:0}}
-.mt-dfly .wg{transform-box:fill-box;transform-origin:50% 50%;animation:mtFlap .11s ease-in-out infinite alternate}
-@keyframes mtFlap{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
-.mt-copy{pointer-events:none;position:absolute;left:clamp(22px,7vw,128px);top:50%;transform:translateY(-52%);width:min(540px,calc(100vw - 44px));z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.55)}
-.mt-copy>*{pointer-events:auto}
-.mt-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f4d880;opacity:0;animation:mtIn .9s .2s ease forwards}
-.mt-pulse{width:9px;height:9px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 0 0 rgba(255,222,120,.7);animation:mtPulse 2.4s ease-out infinite}
-@keyframes mtPulse{0%{box-shadow:0 0 0 0 rgba(255,222,120,.65)}100%{box-shadow:0 0 0 16px rgba(255,222,120,0)}}
-.mt-title{margin:0 0 16px;font-size:clamp(40px,6.4vw,92px);line-height:.96;font-weight:800;letter-spacing:-.04em;color:#f6fbf7;outline:none}
-.mt-title .w{display:inline-block;opacity:0;transform:translateY(.45em) rotate(1.5deg);filter:blur(7px);animation:mtWord 1.1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.12s)}
-.mt-title em{font-style:normal;color:#f7b6cf}
-@keyframes mtWord{to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes mtIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.mt-lede{margin:0 0 20px;font-size:clamp(15.5px,1.7vw,18.5px);line-height:1.55;color:#bcd5c7;max-width:46ch;opacity:0;animation:mtIn 1s 1.3s ease forwards}
-.mt-reason{margin:0 0 22px;padding:2px 0 2px 16px;border-left:2px solid #f4d880;max-width:46ch;opacity:0;animation:mtIn 1s 1.6s ease forwards}
-.mt-reason figcaption{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f4d880;margin-bottom:5px}
-.mt-reason blockquote{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(16px,1.8vw,19px);line-height:1.5;color:#f1f7f2;white-space:pre-wrap;overflow-wrap:anywhere}
-.mt-facts{display:grid;grid-template-columns:repeat(3,auto);gap:0;margin:0 0 20px;width:fit-content;max-width:100%;opacity:0;animation:mtIn 1s 1.9s ease forwards}
-.mt-facts div{padding:2px 20px;border-left:1px solid rgba(190,230,210,.22)}.mt-facts div:first-child{padding-left:0;border-left:0}
-.mt-facts dt{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8fb3a1;margin:0 0 4px}
-.mt-facts dd{margin:0;font-size:16px;font-weight:700;color:#eaf6ee;font-variant-numeric:tabular-nums}
-.mt-tip{margin:0 0 6px;min-height:3.2em;font-size:14.5px;line-height:1.5;color:#a9c7b7;transition:opacity .8s;max-width:44ch}.mt-tip.out{opacity:0}
-.mt-auto{margin:0;font-size:12.5px;color:#7fa593;opacity:0;animation:mtIn 1s 2.3s ease forwards}
-.mt-auto::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#7fe0ae;animation:mtBlink 2.2s ease-in-out infinite}
-@keyframes mtBlink{0%,100%{opacity:.25}50%{opacity:1}}
-.mt-tap{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1.5px solid rgba(214,246,230,.8);pointer-events:none;animation:mtTap 1.5s ease-out forwards}
-@keyframes mtTap{from{transform:scale(.3,.12);opacity:.9}to{transform:scale(7,2.5);opacity:0}}
-#dtMaint .lotus,#dtMaint .mt-title em{cursor:default;-webkit-tap-highlight-color:transparent}
-.mt-sheet input:focus-visible,.mt-sheet button:focus-visible,.mt-prev:focus-visible{outline:2px solid #f4d880;outline-offset:2px}
-.mt-sheet{position:absolute;left:clamp(18px,3vw,36px);bottom:clamp(22px,5vh,48px);z-index:5;width:min(330px,calc(100vw - 36px));padding:16px;border-radius:18px;background:rgba(6,20,14,.88);border:1px solid rgba(190,230,210,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;gap:10px;animation:mtIn .35s ease}
-.mt-sheet[hidden]{display:none}.mt-sheet b{font-size:14px}.mt-sheet p{margin:0;font-size:12.5px;color:#9fc0ae;line-height:1.45}
-.mt-sheet input{height:42px;padding:0 12px;border-radius:11px;border:1px solid rgba(190,230,210,.28);background:rgba(255,255,255,.06);color:#f1f8f3;font:inherit;font-size:15px;width:100%}
-.mt-sheet .row{display:flex;gap:8px}.mt-sheet button{height:40px;padding:0 16px;border-radius:11px;border:0;font:inherit;font-weight:800;cursor:pointer}
-.mt-sheet .go{background:#f4d880;color:#1a2b12}.mt-sheet .no{background:rgba(255,255,255,.1);color:#e8f4ec}.mt-err{min-height:18px;color:#ff9b8c;font-size:12.5px;font-weight:700}
-.mt-prev{position:absolute;right:18px;top:16px;z-index:6;padding:10px 16px;border-radius:12px;border:0;background:#f4d880;color:#1a2b12;font:inherit;font-weight:800;cursor:pointer}
-#dtMaint.mt-back .mt-facts,#dtMaint.mt-back .mt-tip,#dtMaint.mt-back .mt-auto{display:none}
-#dtMaint.mt-back .pt{animation:none;--o:1}
-#dtMaint.mt-back .ff{animation:ffGather 2.6s cubic-bezier(.5,0,.3,1) forwards}
-@keyframes ffGather{to{transform:translate(var(--gx),var(--gy))}}
-#dtMaint.mt-leave{opacity:0;transition:opacity 1.1s ease}
-@media(max-width:760px){.mt-copy{top:7vh;transform:none}.mt-facts{grid-template-columns:repeat(2,auto);row-gap:12px}.mt-facts div:nth-child(3){padding-left:0;border-left:0}}
-@media(max-height:620px){.mt-tip,.mt-auto{display:none}}
-@media(prefers-reduced-motion:reduce){#dtMaint *{animation-duration:.001s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}#dtMaint .mt-title .w,#dtMaint .mt-eyebrow,#dtMaint .mt-lede,#dtMaint .mt-reason,#dtMaint .mt-facts,#dtMaint .mt-auto{opacity:1;transform:none;filter:none}#dtMaint .ff,#dtMaint .mt-dfly{display:none}}
+#dtMaint .pnd-scene{position:absolute;inset:0;width:100%;height:100%}
+#dtMaint .pnd-lay{transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+#dtMaint .pnd-lay.pnd-far{transform:translate(calc(var(--px)*-5px),calc(var(--py)*-3px))}#dtMaint .pnd-lay.pnd-mid{transform:translate(calc(var(--px)*-9px),calc(var(--py)*-5px))}
+#dtMaint .pnd-lay.pnd-near{transform:translate(calc(var(--px)*-16px),calc(var(--py)*-8px))}#dtMaint .pnd-lay.pnd-fore{transform:translate(calc(var(--px)*-30px),calc(var(--py)*-12px))}
+#dtMaint .pnd-st{fill:#fff8e1;opacity:.5;animation:pndTw 5s ease-in-out infinite}
+@keyframes pndTw{0%,100%{opacity:.12}50%{opacity:1}}
+#dtMaint .pnd-mh{transform-origin:880px 150px;animation:pndHalo 10s ease-in-out infinite}
+@keyframes pndHalo{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
+#dtMaint .pnd-wv{fill:none;animation:pndDrift ease-in-out infinite alternate}
+@keyframes pndDrift{from{transform:translateX(0)}to{transform:translateX(-70px)}}
+#dtMaint .pnd-rf{transform-box:fill-box;transform-origin:center;animation:pndRf ease-in-out infinite}
+@keyframes pndRf{0%,100%{transform:scaleX(1);opacity:.75}50%{transform:scaleX(.5) translateX(8px);opacity:.2}}
+#dtMaint .pnd-pad{animation:pndBob ease-in-out infinite alternate}
+@keyframes pndBob{0%{transform:translate(-2px,1px) rotate(-1.4deg)}100%{transform:translate(2px,-1.6px) rotate(1.8deg)}}
+#dtMaint .pnd-pr{transform-box:fill-box;transform-origin:center;animation:pndPr 7s ease-in-out infinite}
+@keyframes pndPr{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.14);opacity:.12}}
+#dtMaint .pnd-rp{transform-box:fill-box;transform-origin:center;opacity:0;animation:pndRp 4.6s ease-out infinite}
+@keyframes pndRp{0%{transform:scale(.2);opacity:0}12%{opacity:.75}100%{transform:scale(3.6);opacity:0}}
+#dtMaint .pnd-reed{animation:pndSway ease-in-out infinite alternate}
+@keyframes pndSway{from{transform:rotate(-1.6deg)}to{transform:rotate(2.1deg)}}
+#dtMaint .pnd-tag{animation:pndSwing 5.8s ease-in-out infinite alternate}
+@keyframes pndSwing{from{transform:rotate(-4deg)}to{transform:rotate(4.5deg)}}
+#dtMaint .pnd-pt{--o:1;transform-box:fill-box;transform-origin:50% 100%;transform:rotate(calc(var(--a)*var(--o)*1deg)) scaleY(calc(.4 + .6*var(--o)));animation:pndBloom 18s ease-in-out infinite;animation-delay:calc(var(--l)*.55s);transition:--o 1.8s ease}
+@keyframes pndBloom{0%,6%{--o:.08}36%,66%{--o:1}100%{--o:.08}}
+#dtMaint .pnd-stam{transform-box:fill-box;transform-origin:center;animation:pndStam 6s ease-in-out infinite}
+@keyframes pndStam{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.06)}}
+#dtMaint .pnd-halo{transform-box:fill-box;transform-origin:center;animation:pndHalo 9s ease-in-out infinite}
+.pnd-mist{position:absolute;left:-20%;width:140%;height:34%;pointer-events:none;background:radial-gradient(50% 50% at 50% 50%,rgba(190,235,215,.16),transparent 70%);animation:pndMist 60s ease-in-out infinite alternate}
+.pnd-mist.pnd-m1{top:46%}.pnd-mist.pnd-m2{top:62%;height:30%;animation-duration:82s;animation-direction:alternate-reverse;opacity:.8}
+@keyframes pndMist{from{transform:translateX(-7%)}to{transform:translateX(7%)}}
+.pnd-flies{position:absolute;inset:0;pointer-events:none}
+.pnd-ff{position:absolute;left:var(--x);top:var(--y);width:8px;height:8px;animation:pndFfMove var(--d) ease-in-out infinite;animation-delay:var(--dl)}
+.pnd-ff i{display:block;width:100%;height:100%;border-radius:50%;background:#ffe9a0;box-shadow:0 0 6px 2px rgba(255,222,120,.85),0 0 18px 7px rgba(255,200,80,.35);animation:pndFfGlow var(--g) ease-in-out infinite;animation-delay:var(--dl)}
+@keyframes pndFfMove{0%,100%{transform:translate(0,0)}22%{transform:translate(var(--ax),var(--ay))}48%{transform:translate(var(--bx),var(--by))}74%{transform:translate(var(--cx),var(--cy))}}
+@keyframes pndFfGlow{0%,100%{opacity:.05;transform:scale(.6)}18%{opacity:1;transform:scale(1)}46%{opacity:.25;transform:scale(.75)}70%{opacity:.95;transform:scale(1)}}
+.pnd-dfly{position:absolute;left:0;top:0;width:34px;height:20px;offset-rotate:auto;offset-distance:0%;opacity:0;pointer-events:none;animation:pndFly 52s linear infinite;animation-delay:6s}
+@keyframes pndFly{0%{offset-distance:0%;opacity:0}58%{offset-distance:0%;opacity:0}60%{opacity:1}97%{opacity:1}99%{offset-distance:100%;opacity:0}100%{offset-distance:100%;opacity:0}}
+.pnd-dfly .pnd-wg{transform-box:fill-box;transform-origin:50% 50%;animation:pndFlap .11s ease-in-out infinite alternate}
+@keyframes pndFlap{from{transform:scaleY(1)}to{transform:scaleY(.25)}}
+.pnd-copy{pointer-events:none;position:absolute;left:clamp(22px,7vw,128px);top:50%;transform:translateY(-52%);width:min(540px,calc(100vw - 44px));z-index:3;text-shadow:0 2px 18px rgba(0,0,0,.55)}
+.pnd-copy>*{pointer-events:auto}
+.pnd-eyebrow{display:flex;align-items:center;gap:10px;margin:0 0 16px;font-size:12.5px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#f4d880;opacity:0;animation:pndIn .9s .2s ease forwards}
+.pnd-pulse{width:9px;height:9px;border-radius:50%;background:#ffe9a0;box-shadow:0 0 0 0 rgba(255,222,120,.7);animation:pndPulse 2.4s ease-out infinite}
+@keyframes pndPulse{0%{box-shadow:0 0 0 0 rgba(255,222,120,.65)}100%{box-shadow:0 0 0 16px rgba(255,222,120,0)}}
+.pnd-title{margin:0 0 16px;font-size:clamp(40px,6.4vw,92px);line-height:.96;font-weight:800;letter-spacing:-.04em;color:#f6fbf7;outline:none}
+.pnd-title .pnd-w{display:inline-block;opacity:0;transform:translateY(.45em) rotate(1.5deg);filter:blur(7px);animation:pndWord 1.1s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i)*.12s)}
+.pnd-title em{font-style:normal;color:#f7b6cf}
+@keyframes pndWord{to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes pndIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pnd-lede{margin:0 0 20px;font-size:clamp(15.5px,1.7vw,18.5px);line-height:1.55;color:#bcd5c7;max-width:46ch;opacity:0;animation:pndIn 1s 1.3s ease forwards}
+.pnd-reason{margin:0 0 22px;padding:2px 0 2px 16px;border-left:2px solid #f4d880;max-width:46ch;opacity:0;animation:pndIn 1s 1.6s ease forwards}
+.pnd-reason figcaption{font-size:11.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#f4d880;margin-bottom:5px}
+.pnd-reason blockquote{margin:0;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:clamp(16px,1.8vw,19px);line-height:1.5;color:#f1f7f2;white-space:pre-wrap;overflow-wrap:anywhere}
+.pnd-facts{display:grid;grid-template-columns:repeat(3,auto);gap:0;margin:0 0 20px;width:fit-content;max-width:100%;opacity:0;animation:pndIn 1s 1.9s ease forwards}
+.pnd-facts div{padding:2px 20px;border-left:1px solid rgba(190,230,210,.22)}.pnd-facts div:first-child{padding-left:0;border-left:0}
+.pnd-facts dt{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8fb3a1;margin:0 0 4px}
+.pnd-facts dd{margin:0;font-size:16px;font-weight:700;color:#eaf6ee;font-variant-numeric:tabular-nums}
+.pnd-tip{margin:0 0 6px;min-height:3.2em;font-size:14.5px;line-height:1.5;color:#a9c7b7;transition:opacity .8s;max-width:44ch}.pnd-tip.pnd-out{opacity:0}
+.pnd-auto{margin:0;font-size:12.5px;color:#7fa593;opacity:0;animation:pndIn 1s 2.3s ease forwards}
+.pnd-auto::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#7fe0ae;animation:pndBlink 2.2s ease-in-out infinite}
+@keyframes pndBlink{0%,100%{opacity:.25}50%{opacity:1}}
+.pnd-tap{position:absolute;z-index:2;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;border:1.5px solid rgba(214,246,230,.8);pointer-events:none;animation:pndTap 1.5s ease-out forwards}
+@keyframes pndTap{from{transform:scale(.3,.12);opacity:.9}to{transform:scale(7,2.5);opacity:0}}
+#dtMaint .pnd-lotus,#dtMaint .pnd-title em{cursor:default;-webkit-tap-highlight-color:transparent}
+.pnd-sheet input:focus-visible,.pnd-sheet button:focus-visible,.pnd-prev:focus-visible{outline:2px solid #f4d880;outline-offset:2px}
+.pnd-sheet{position:absolute;left:clamp(18px,3vw,36px);bottom:clamp(22px,5vh,48px);z-index:5;width:min(330px,calc(100vw - 36px));padding:16px;border-radius:18px;background:rgba(6,20,14,.88);border:1px solid rgba(190,230,210,.22);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:grid;gap:10px;animation:pndIn .35s ease}
+.pnd-sheet[hidden]{display:none}.pnd-sheet b{font-size:14px}.pnd-sheet p{margin:0;font-size:12.5px;color:#9fc0ae;line-height:1.45}
+.pnd-sheet input{height:42px;padding:0 12px;border-radius:11px;border:1px solid rgba(190,230,210,.28);background:rgba(255,255,255,.06);color:#f1f8f3;font:inherit;font-size:15px;width:100%}
+.pnd-sheet .pnd-row{display:flex;gap:8px}.pnd-sheet button{height:40px;padding:0 16px;border-radius:11px;border:0;font:inherit;font-weight:800;cursor:pointer}
+.pnd-sheet .pnd-go{background:#f4d880;color:#1a2b12}.pnd-sheet .pnd-no{background:rgba(255,255,255,.1);color:#e8f4ec}.pnd-err{min-height:18px;color:#ff9b8c;font-size:12.5px;font-weight:700}
+.pnd-prev{position:absolute;right:18px;top:16px;z-index:6;padding:10px 16px;border-radius:12px;border:0;background:#f4d880;color:#1a2b12;font:inherit;font-weight:800;cursor:pointer}
+#dtMaint.pnd-back .pnd-facts,#dtMaint.pnd-back .pnd-tip,#dtMaint.pnd-back .pnd-auto{display:none}
+#dtMaint.pnd-back .pnd-pt{animation:none;--o:1}
+#dtMaint.pnd-back .pnd-ff{animation:pndFfGather 2.6s cubic-bezier(.5,0,.3,1) forwards}
+@keyframes pndFfGather{to{transform:translate(var(--gx),var(--gy))}}
+#dtMaint.pnd-leave{opacity:0;transition:opacity 1.1s ease}
+@media(max-width:760px){.pnd-copy{top:7vh;transform:none}.pnd-facts{grid-template-columns:repeat(2,auto);row-gap:12px}.pnd-facts div:nth-child(3){padding-left:0;border-left:0}}
+@media(max-height:620px){.pnd-tip,.pnd-auto{display:none}}
+@media(prefers-reduced-motion:reduce){#dtMaint *{animation-duration:.001s!important;animation-iteration-count:1!important;animation-delay:0s!important;transition:none!important}#dtMaint .pnd-title .pnd-w,#dtMaint .pnd-eyebrow,#dtMaint .pnd-lede,#dtMaint .pnd-reason,#dtMaint .pnd-facts,#dtMaint .pnd-auto{opacity:1;transform:none;filter:none}#dtMaint .pnd-ff,#dtMaint .pnd-dfly{display:none}}
 `;
     (function () { const st = document.createElement("style"); st.id = "dtMaintAdminStyle"; st.textContent = DT_MAINT_ADMIN_CSS; document.head.append(st); })();
     const DT_MAINT_TIPS = ["Rest your eyes for twenty seconds. Look at something far away.", "Drink some water. It helps more than another coffee.", "Roll your shoulders back, twice. You have been leaning in.", "Breathe in for four, out for six. Do it three times.", "A short walk before the next chapter is not wasted time.", "Stand up, stretch your hands, and unclench your jaw."];
@@ -23592,64 +23593,64 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
       }
     }
     function dtMaintFill() {
-      if (!dtMaintEl) return; const q = (s) => dtMaintEl.querySelector(s), r = q("#mtReasonText"), cap = q("#mtReasonCap");
+      if (!dtMaintEl) return; const q = (s) => dtMaintEl.querySelector(s), r = q("#pndReasonText"), cap = q("#pndReasonCap");
       if (dtMaintBack_) return;
       r.textContent = dtMaint.reason ? dtMaint.reason : "No details this time. It is routine care.";
       cap.textContent = dtMaint.reason ? "From the admin" : "A quiet note";
-      const eta = dtMaint.eta, now = dtNow(), e = q("#mtEta");
+      const eta = dtMaint.eta, now = dtNow(), e = q("#pndEta");
       e.textContent = !eta ? "No time set" : eta > now ? `about ${new Date(eta).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : "very soon, a little late";
-      q("#mtElapsed").textContent = dtMaintFmt(now - (dtMaint.at || now));
+      q("#pndElapsed").textContent = dtMaintFmt(now - (dtMaint.at || now));
     }
     function dtMaintBuild() {
       if (dtMaintEl) return;
       const st = document.getElementById("dtMaintStyle") || Object.assign(document.createElement("style"), { id: "dtMaintStyle", textContent: DT_MAINT_CSS }); if (!st.parentNode) document.head.append(st);
-      const el = document.createElement("div"); el.id = "dtMaint"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "mtTitle");
+      const el = document.createElement("div"); el.id = "dtMaint"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "pndTitle");
       const words = [["The", 0], ["pond", 0], ["is", 0], ["being", 0], ["tended.", 1]];
-      el.innerHTML = dtMaintScene() + '<div class="mt-mist m1"></div><div class="mt-mist m2"></div><div class="mt-ff" aria-hidden="true"></div><div class="mt-dflyholder" aria-hidden="true"></div>' +
-        `<div class="mt-copy"><p class="mt-eyebrow"><span class="mt-pulse"></span>DuoPrepare is resting</p>
-        <h1 id="mtTitle" class="mt-title" tabindex="-1">${words.map((w, i) => `<span class="w" style="--i:${i}">${w[1] ? "<em>" + w[0] + "</em>" : w[0]}</span>`).join(" ")}</h1>
-        <p class="mt-lede" id="mtLede">Someone is fixing something in here. While they work, everything is paused, so nothing gets saved halfway.</p>
-        <figure class="mt-reason" id="mtReason"><figcaption id="mtReasonCap"></figcaption><blockquote id="mtReasonText"></blockquote></figure>
-        <dl class="mt-facts"><div><dt>Paused for</dt><dd id="mtElapsed">0:00:00</dd></div><div><dt>Expected back</dt><dd id="mtEta"></dd></div><div><dt>Your progress</dt><dd>Not touched</dd></div></dl>
-        <p class="mt-tip" id="mtTip" aria-hidden="true"></p><p class="mt-auto">This page opens by itself when we are back.</p></div>
-        <form class="mt-sheet" id="mtSheet" hidden autocomplete="off"><b>Admin sign-in</b><p>Only the admin can open DuoPrepare while it is resting.</p><input id="mtId" placeholder="Admin login ID" aria-label="Admin login ID" autocomplete="username" autocapitalize="off"><input id="mtPw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><div class="mt-err" id="mtErr" role="alert"></div><div class="row"><button type="submit" class="go">Sign in</button><button type="button" class="no" id="mtNo">Cancel</button></div></form>`;
+      el.innerHTML = dtMaintScene() + '<div class="pnd-mist pnd-m1"></div><div class="pnd-mist pnd-m2"></div><div class="pnd-flies" aria-hidden="true"></div><div class="pnd-dflyholder" aria-hidden="true"></div>' +
+        `<div class="pnd-copy"><p class="pnd-eyebrow"><span class="pnd-pulse"></span>DuoPrepare is resting</p>
+        <h1 id="pndTitle" class="pnd-title" tabindex="-1">${words.map((w, i) => `<span class="pnd-w" style="--i:${i}">${w[1] ? "<em>" + w[0] + "</em>" : w[0]}</span>`).join(" ")}</h1>
+        <p class="pnd-lede" id="pndLede">Someone is fixing something in here. While they work, everything is paused, so nothing gets saved halfway.</p>
+        <figure class="pnd-reason" id="pndReason"><figcaption id="pndReasonCap"></figcaption><blockquote id="pndReasonText"></blockquote></figure>
+        <dl class="pnd-facts"><div><dt>Paused for</dt><dd id="pndElapsed">0:00:00</dd></div><div><dt>Expected back</dt><dd id="pndEta"></dd></div><div><dt>Your progress</dt><dd>Not touched</dd></div></dl>
+        <p class="pnd-tip" id="pndTip" aria-hidden="true"></p><p class="pnd-auto">This page opens by itself when we are back.</p></div>
+        <form class="pnd-sheet" id="pndSheet" hidden autocomplete="off"><b>Admin sign-in</b><p>Only the admin can open DuoPrepare while it is resting.</p><input id="pndId" placeholder="Admin login ID" aria-label="Admin login ID" autocomplete="username" autocapitalize="off"><input id="pndPw" type="password" placeholder="Password" aria-label="Password" autocomplete="current-password"><div class="pnd-err" id="pndErr" role="alert"></div><div class="pnd-row"><button type="submit" class="pnd-go">Sign in</button><button type="button" class="pnd-no" id="pndNo">Cancel</button></div></form>`;
       document.body.append(el); dtMaintEl = el; dtMaintBack_ = false;
       // fireflies: placed with a fixed pseudo-random pattern so every visit feels the same, but no two move alike
-      let sd = 77; const R = () => { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; }, ff = el.querySelector(".mt-ff");
+      let sd = 77; const R = () => { sd = (sd * 1664525 + 1013904223) % 4294967296; return sd / 4294967296; }, ff = el.querySelector(".pnd-flies");
       const lx = innerWidth * (innerWidth < 760 ? 0.52 : 0.57), ly = innerHeight * 0.74;
-      for (let i = 0; i < 20; i++) { const b = document.createElement("span"); b.className = "ff"; const x = 6 + R() * 88, y = 38 + R() * 54, p = (n) => Math.round(R() * n * 2 - n) + "px";
+      for (let i = 0; i < 20; i++) { const b = document.createElement("span"); b.className = "pnd-ff"; const x = 6 + R() * 88, y = 38 + R() * 54, p = (n) => Math.round(R() * n * 2 - n) + "px";
         b.style.cssText = `--x:${x.toFixed(1)}%;--y:${y.toFixed(1)}%;--ax:${p(46)};--ay:${p(36)};--bx:${p(70)};--by:${p(50)};--cx:${p(40)};--cy:${p(44)};--d:${(13 + R() * 14).toFixed(1)}s;--g:${(3.2 + R() * 3.4).toFixed(1)}s;--dl:${(-R() * 14).toFixed(1)}s;--gx:${Math.round(lx - x * innerWidth / 100)}px;--gy:${Math.round(ly - y * innerHeight / 100)}px`; b.innerHTML = "<i></i>"; ff.append(b); }
       // a dragonfly crosses now and then
-      const w = innerWidth, h = innerHeight, d = document.createElement("div"); d.className = "mt-dfly";
+      const w = innerWidth, h = innerHeight, d = document.createElement("div"); d.className = "pnd-dfly";
       d.style.offsetPath = `path("M -50 ${Math.round(h * 0.32)} C ${Math.round(w * 0.22)} ${Math.round(h * 0.1)}, ${Math.round(w * 0.38)} ${Math.round(h * 0.52)}, ${Math.round(w * 0.6)} ${Math.round(h * 0.38)} S ${Math.round(w * 0.9)} ${Math.round(h * 0.18)}, ${w + 60} ${Math.round(h * 0.34)}")`;
-      d.innerHTML = '<svg viewBox="0 0 34 20" width="34" height="20"><g stroke="#bfe9d2" fill="#bfe9d2"><ellipse class="wg" cx="13" cy="5" rx="9" ry="3.4" fill-opacity=".28"/><ellipse class="wg" cx="13" cy="15" rx="9" ry="3.4" fill-opacity=".28"/><ellipse class="wg" cx="19" cy="5.5" rx="8" ry="3" fill-opacity=".22"/><ellipse class="wg" cx="19" cy="14.5" rx="8" ry="3" fill-opacity=".22"/><path d="M5 10 L27 10" stroke-width="2" stroke="#6fd0c4"/><circle cx="28.5" cy="10" r="2.6" fill="#6fd0c4" stroke="none"/></g></svg>'; el.querySelector(".mt-dflyholder").append(d);
+      d.innerHTML = '<svg viewBox="0 0 34 20" width="34" height="20"><g stroke="#bfe9d2" fill="#bfe9d2"><ellipse class="pnd-wg" cx="13" cy="5" rx="9" ry="3.4" fill-opacity=".28"/><ellipse class="pnd-wg" cx="13" cy="15" rx="9" ry="3.4" fill-opacity=".28"/><ellipse class="pnd-wg" cx="19" cy="5.5" rx="8" ry="3" fill-opacity=".22"/><ellipse class="pnd-wg" cx="19" cy="14.5" rx="8" ry="3" fill-opacity=".22"/><path d="M5 10 L27 10" stroke-width="2" stroke="#6fd0c4"/><circle cx="28.5" cy="10" r="2.6" fill="#6fd0c4" stroke="none"/></g></svg>'; el.querySelector(".pnd-dflyholder").append(d);
       // pointer parallax (very small, off for reduced motion)
       if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { let raf = 0; el.addEventListener("pointermove", (e) => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { el.style.setProperty("--px", ((e.clientX / innerWidth) * 2 - 1).toFixed(3)); el.style.setProperty("--py", ((e.clientY / innerHeight) * 2 - 1).toFixed(3)); }); }); }
       // admin sheet
-      const sheet = el.querySelector("#mtSheet"), err = el.querySelector("#mtErr");
-      el.querySelector("#mtNo").addEventListener("click", () => { sheet.hidden = true; err.textContent = ""; el.querySelector("#mtPw").value = ""; const t = el.querySelector("#mtTitle"); if (t) t.focus({ preventScroll: true }); });
+      const sheet = el.querySelector("#pndSheet"), err = el.querySelector("#pndErr");
+      el.querySelector("#pndNo").addEventListener("click", () => { sheet.hidden = true; err.textContent = ""; el.querySelector("#pndPw").value = ""; const t = el.querySelector("#pndTitle"); if (t) t.focus({ preventScroll: true }); });
       /* the secret: 4 quick taps on the lotus, then 4 on the word "tended". Anything else starts over. No hint is shown. */
       let sec = { lotus: 0, tended: 0, t: 0 };
       const reset = () => { sec = { lotus: 0, tended: 0, t: 0 }; };
       el.addEventListener("click", (ev) => {
-        if (dtMaintBack_ || ev.target.closest(".mt-sheet, .mt-prev")) return;
+        if (dtMaintBack_ || ev.target.closest(".pnd-sheet, .pnd-prev")) return;
         const now = Date.now(); if (now - sec.t > 5000) reset(); sec.t = now;
-        if (ev.target.closest && ev.target.closest(".lotus")) { if (sec.tended > 0) { reset(); sec.t = now; return; } if (++sec.lotus > 4) reset(); }
-        else if (ev.target.closest && ev.target.closest(".mt-title em")) { if (sec.lotus !== 4) { reset(); return; } if (++sec.tended === 4) { reset(); sheet.hidden = false; el.querySelector("#mtId").focus(); } }
+        if (ev.target.closest && ev.target.closest(".pnd-lotus")) { if (sec.tended > 0) { reset(); sec.t = now; return; } if (++sec.lotus > 4) reset(); }
+        else if (ev.target.closest && ev.target.closest(".pnd-title em")) { if (sec.lotus !== 4) { reset(); return; } if (++sec.tended === 4) { reset(); sheet.hidden = false; el.querySelector("#pndId").focus(); } }
         else reset();
       });
       /* touching the water makes a ripple, for everybody (it also keeps the secret taps looking like play) */
-      el.addEventListener("pointerdown", (ev) => { if (ev.clientY < innerHeight * 0.52 || ev.target.closest(".mt-sheet, .mt-prev")) return; const r = document.createElement("span"); r.className = "mt-tap"; r.style.left = ev.clientX + "px"; r.style.top = ev.clientY + "px"; el.append(r); setTimeout(() => r.remove(), 1600); });
-      sheet.addEventListener("submit", async (ev) => { ev.preventDefault(); await dtMaintAdminSignIn(el.querySelector("#mtId").value, el.querySelector("#mtPw").value, err); });
-      sheet.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); el.querySelector("#mtNo").click(); } });
+      el.addEventListener("pointerdown", (ev) => { if (ev.clientY < innerHeight * 0.52 || ev.target.closest(".pnd-sheet, .pnd-prev")) return; const r = document.createElement("span"); r.className = "pnd-tap"; r.style.left = ev.clientX + "px"; r.style.top = ev.clientY + "px"; el.append(r); setTimeout(() => r.remove(), 1600); });
+      sheet.addEventListener("submit", async (ev) => { ev.preventDefault(); await dtMaintAdminSignIn(el.querySelector("#pndId").value, el.querySelector("#pndPw").value, err); });
+      sheet.addEventListener("keydown", (e) => { if (e.key === "Escape") { e.stopPropagation(); el.querySelector("#pndNo").click(); } });
       // while it is up, the whole app behind is locked
       dtMaintInert(true); dtMaintObs = new MutationObserver(() => { if (dtMaintEl) dtMaintInert(true); }); dtMaintObs.observe(document.body, { childList: true });
       try { const co = document.getElementById("callOverlay"); if (co && !co.classList.contains("hidden") && typeof callHangupBtn !== "undefined") callHangupBtn.click(); } catch (e) { /* ignore */ }
       try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ }
-      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("on")));
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add("pnd-on")));
       // clock + gentle tips
-      dtMaintTick = setInterval(dtMaintFill, 1000); let ti = Math.floor(Math.random() * DT_MAINT_TIPS.length); const tip = el.querySelector("#mtTip"), nextTip = () => { tip.classList.add("out"); setTimeout(() => { tip.textContent = DT_MAINT_TIPS[ti++ % DT_MAINT_TIPS.length]; tip.classList.remove("out"); }, 800); }; tip.textContent = DT_MAINT_TIPS[ti++ % DT_MAINT_TIPS.length]; dtMaintTipT = setInterval(nextTip, 9000);
-      setTimeout(() => { if (dtMaintEl === el && !el.contains(document.activeElement)) { const t = el.querySelector("#mtTitle"); if (t) t.focus({ preventScroll: true }); } }, 400);
+      dtMaintTick = setInterval(dtMaintFill, 1000); let ti = Math.floor(Math.random() * DT_MAINT_TIPS.length); const tip = el.querySelector("#pndTip"), nextTip = () => { tip.classList.add("pnd-out"); setTimeout(() => { tip.textContent = DT_MAINT_TIPS[ti++ % DT_MAINT_TIPS.length]; tip.classList.remove("pnd-out"); }, 800); }; tip.textContent = DT_MAINT_TIPS[ti++ % DT_MAINT_TIPS.length]; dtMaintTipT = setInterval(nextTip, 9000);
+      setTimeout(() => { if (dtMaintEl === el && !el.contains(document.activeElement)) { const t = el.querySelector("#pndTitle"); if (t) t.focus({ preventScroll: true }); } }, 400);
     }
     function dtMaintRemove() {
       if (!dtMaintEl) return; clearInterval(dtMaintTick); clearInterval(dtMaintTipT); if (dtMaintObs) { dtMaintObs.disconnect(); dtMaintObs = null; }
@@ -23661,19 +23662,19 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
       if (show) {
         if (!dtMaintEl) dtMaintBuild();
         dtMaintFill();
-        let pv = dtMaintEl.querySelector(".mt-prev");
-        if (dtMaintPreview && !pv) { pv = Object.assign(document.createElement("button"), { type: "button", className: "mt-prev", textContent: "Close preview" }); pv.addEventListener("click", () => { dtMaintPreview = false; dtMaintSync(); }); dtMaintEl.append(pv); }
+        let pv = dtMaintEl.querySelector(".pnd-prev");
+        if (dtMaintPreview && !pv) { pv = Object.assign(document.createElement("button"), { type: "button", className: "pnd-prev", textContent: "Close preview" }); pv.addEventListener("click", () => { dtMaintPreview = false; dtMaintSync(); }); dtMaintEl.append(pv); }
         if (!dtMaintPreview && pv) pv.remove();
       } else if (dtMaintEl) dtMaintRemove();
     }
     function dtMaintBack() {                                  /* switched OFF while people are looking at it */
       if (!dtMaintEl || dtMaintBack_) return; dtMaintBack_ = true;
-      const el = dtMaintEl, t = el.querySelector("#mtTitle"), lede = el.querySelector("#mtLede"), reason = el.querySelector("#mtReason");
-      el.classList.add("mt-back"); t.innerHTML = [["The", 0], ["lotus", 1], ["is", 0], ["open", 0], ["again.", 0]].map((w, i) => `<span class="w" style="--i:${i}">${w[1] ? "<em>" + w[0] + "</em>" : w[0]}</span>`).join(" ");
-      el.querySelector(".mt-eyebrow").lastChild.textContent = "We are back";
+      const el = dtMaintEl, t = el.querySelector("#pndTitle"), lede = el.querySelector("#pndLede"), reason = el.querySelector("#pndReason");
+      el.classList.add("pnd-back"); t.innerHTML = [["The", 0], ["lotus", 1], ["is", 0], ["open", 0], ["again.", 0]].map((w, i) => `<span class="pnd-w" style="--i:${i}">${w[1] ? "<em>" + w[0] + "</em>" : w[0]}</span>`).join(" ");
+      el.querySelector(".pnd-eyebrow").lastChild.textContent = "We are back";
       lede.textContent = "Thanks for waiting. Opening the app for you now."; lede.style.animation = "none"; lede.style.opacity = "1";
-      if (dtMaint.endReason) { el.querySelector("#mtReasonCap").textContent = "From the admin"; el.querySelector("#mtReasonText").textContent = dtMaint.endReason; } else reason.style.display = "none";
-      setTimeout(() => { if (dtMaintEl !== el) return; el.classList.add("mt-leave"); setTimeout(() => { if (dtMaintEl === el) dtMaintRemove(); }, 1200); }, dtMaint.endReason ? 7000 : 4600);
+      if (dtMaint.endReason) { el.querySelector("#pndReasonCap").textContent = "From the admin"; el.querySelector("#pndReasonText").textContent = dtMaint.endReason; } else reason.style.display = "none";
+      setTimeout(() => { if (dtMaintEl !== el) return; el.classList.add("pnd-leave"); setTimeout(() => { if (dtMaintEl === el) dtMaintRemove(); }, 1200); }, dtMaint.endReason ? 7000 : 4600);
     }
     async function dtMaintAdminSignIn(id, pw, err) {
       err.textContent = ""; id = String(id || "").trim(); if (!id || !pw) { err.textContent = "Type the admin ID and password."; return; }
