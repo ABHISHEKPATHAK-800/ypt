@@ -9435,7 +9435,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
     const GROK_TIP_SEEN_KEY = "duotrackGrokTipSeen";
     const GROK_MODEL = "openai/gpt-oss-120b";
     // gpt-oss-120b is text-only, so cropped images go to a Groq vision model instead.
-    const GROK_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct";
+    const GROK_VISION_MODEL = "qwen/qwen3.8-27b";
     let grokApiKey = "";
     // Gemini is used ONLY by the PDF viewer's "Study AI" panel (cropped questions).
     const GEMINI_DEFAULT_MODEL = "gemini-3.8-flash";
@@ -11625,8 +11625,9 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
           body: JSON.stringify({
             model: imageDataUrl ? GROK_VISION_MODEL : GROK_MODEL,
             messages,
-            temperature: imageDataUrl ? 0.3 : 0.7,
-            max_tokens: imageDataUrl ? 2500 : 1500
+            temperature: imageDataUrl ? 0.7 : 0.7,
+            max_tokens: imageDataUrl ? 6000 : 1500,
+            ...(imageDataUrl ? { reasoning_effort: "low", reasoning_format: "hidden" } : {})
           })
         });
       } catch (error) {
