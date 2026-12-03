@@ -2025,6 +2025,12 @@
     .pv-root .pv-ai-form { flex: none; display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--pv-line); }
     .pv-root .pv-ai-form input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; color: #e7ebf1; background: #141b26; border: 1px solid #232d3c; border-radius: 10px; outline: none; }
     .pv-root .pv-ai-form input:focus { border-color: #7c4dff; }
+    .pv-root .pv-ai-speed { flex: none; display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 0 12px 8px; padding: 10px; background: #141b26; border: 1px solid #232d3c; border-radius: 12px; font-size: 12px; color: var(--pv-mut); }
+    .pv-root .pv-ai-speed > span { flex: 1 1 100%; font-weight: 600; }
+    .pv-root .pv-ai-speed button[data-speed="quick"], .pv-root .pv-ai-speed button[data-speed="slow"] { flex: 1; min-height: 44px; display: grid; place-items: center; align-content: center; border-radius: 10px; color: #fff; font-weight: 800; font-size: 14px; background: linear-gradient(135deg, #7c4dff, #4b2fc7); }
+    .pv-root .pv-ai-speed button[data-speed="slow"] { background: #1d3a6b; }
+    .pv-root .pv-ai-speed button small { font-size: 10px; font-weight: 600; opacity: .8; }
+    .pv-root .pv-ai-speed .pv-ai-speed-x { width: 36px; flex: none; border-radius: 10px; color: var(--pv-mut); background: #0f151d; border: 1px solid #232d3c; font-size: 18px; }
     .pv-root .pv-ai-pick { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 10px; color: #c4b5fd; background: #141b26; border: 1px solid #232d3c; cursor: pointer; }
     .pv-root .pv-ai-pick:hover { border-color: #7c4dff; }
     .pv-root .pv-ai-pick svg { width: 18px; height: 18px; }
@@ -2050,6 +2056,13 @@
     .pv-root .pv-ai-resize:hover, .pv-root .pv-ai-resize.is-active { background: rgba(124, 77, 255, .55); }
     .pv-root .pv-ai-head-btns { display: flex; align-items: center; gap: 2px; }
     @media (max-width: 860px) { .pv-root .pv-ai-resize { display: none; } }
+    /* Tablets: the AI panel floats over the page instead of squeezing it between the left sidebar and itself */
+    @media (min-width: 861px) and (max-width: 1100px) {
+      .pv-root .pv-ai { position: absolute; z-index: 12; right: 0; top: 0; bottom: 0; width: min(100%, 420px); box-shadow: -12px 0 30px rgba(0, 0, 0, .5); }
+      .pv-root .pv-ai-resize { display: none; }
+    }
+    /* The app's own chat/call sidebar and its edge handle never show on top of the document viewer */
+    body:has(.pv-root) .sidebar, body:has(.pv-root) .sb-edge { display: none !important; }
     .pv-root.pv-present .pv-ai { display: none; }
     @media (max-width: 860px) {
       .pv-root .pv-ai { position: absolute; z-index: 12; right: 0; top: 0; bottom: 0; width: min(100%, 420px); box-shadow: -12px 0 30px rgba(0, 0, 0, .5); }
@@ -7715,6 +7728,8 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         <form id="chatForm" class="chat-form">
           <button id="chatImageBtn" class="icon-btn" type="button" title="Add image" aria-label="Add image"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></button>
           <input id="chatImageInput" class="file-input" type="file" accept="image/*" />
+          <button id="chatPdfBtn" class="icon-btn" type="button" title="Send a PDF (up to 200 MB)" aria-label="Send a PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14h6M9 17h4"/></svg></button>
+          <input id="chatPdfInput" class="file-input" type="file" accept="application/pdf,.pdf" />
           <input id="chatInput" type="text" placeholder="Message your partner" maxlength="320" autocomplete="off" />
           <button class="secondary-btn" type="submit">Send</button>
         </form>
@@ -9003,7 +9018,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         <p><b>2.11 PDF AI chats.</b> When you ask the AI about a PDF, the chat is saved to the cloud under your account so you can open it again on any device. This includes your questions and the AI's answers (text), the name and id of the PDF the chat is about, a short title taken from your first question, the time of the last message, the cropped question pictures you sent (shrunk JPG files, up to 6 per message), and the voice replies you played (computer-generated audio files, not recordings of you). Text goes to the Realtime Database; pictures and audio go to Firebase Storage. The PDF files themselves are not uploaded. Chats are saved by chat, not by PDF, so removing a PDF from the viewer does not delete its chats. See ${ppGo("pp-11", "Section 11")} to delete them.</p>
         <p><b>Not collected:</b> your location, contacts, payment details, or recordings of your voice, camera or screen (the voice replies in Section 2.11 are computer-generated audio, not recordings of you). DuoPrepare does not use analytics, advertising trackers, heatmaps or session-replay tools, and does not record what you do on the page.</p>`],
       ["pp-3", "3. Where your data is stored", () => `<p>Shared data lives in the Firebase Realtime Database run by Google, under the app's group path. The app connects with Firebase anonymous authentication. See ${ppLink("https://firebase.google.com/support/privacy", "Firebase privacy information")} and the ${ppLink("https://policies.google.com/privacy", "Google Privacy Policy")}.</p>
-        <p>Pictures and voice files from PDF AI chats (${ppGo("pp-2", "Section 2.11")}) are stored in Firebase Storage, also run by Google. The PDF files you open stay on your device.</p>
+        <p>Pictures and voice files from PDF AI chats (${ppGo("pp-2", "Section 2.11")}) are stored in Firebase Storage, also run by Google. The PDF files you open stay on your device. A PDF you send in chat is scrambled (AES-256) on your device before it is uploaded to the sender's Google Drive; only the people in that chat get the key, and the sender's app deletes the file after the message has expired (24 hours).</p>
         <p>Browser-only data (${ppGo("pp-2", "Section 2.7")}) stays on your device in local storage or IndexedDB and is not uploaded by DuoPrepare.</p>`],
       ["pp-4", "4. How the data is used", () => `<p>Your data is used only to run the app: syncing timers with your partner, showing progress, delivering chat, reviewing access requests, keeping chat safe, and letting you pick and keep a study partner. DuoPrepare shows no ads, does not sell data, and does not build advertising profiles.</p>`],
       ["pp-5", "5. Who can see what", () => `<p><b>Partner chat.</b> End-to-end encrypted. Messages and pictures are scrambled on your device and can only be opened by you and your confirmed study partner, not by the admin and not by anyone with access to the database. Who wrote, when, and how big a message is stay visible. If you report a message, a copy of that one message is sent to the admin. Messages are deleted automatically 24 hours after they are sent, and a new study partner means a new, empty chat. Optional Chrome extension: only if you install it, log in and agree, it saves the names of websites you visit and minutes spent (never page addresses, titles or searches), encrypted with a key only your password opens, and deletes it after 30 days. Anything you send to an AI helper (@grok, @a9) or an AI study partner is sent to the AI service, see ${ppGo("pp-7", "Section 7")}.</p>
@@ -10104,7 +10119,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         ${settingsSection({
           icon: "sparkle",
           title: "Read answers aloud (PDF AI)",
-          description: `Controls the <strong>Listen</strong> button on answers in the PDF viewer's Study AI panel. It reads with <strong>Gemini 3.8 Flash TTS</strong> in a cool Hinglish girl voice, using your Gemini key (and the backup keys below).`,
+          description: `Controls the <strong>Listen</strong> button on answers in the PDF viewer's Study AI panel. It reads with <strong>Gemini 3.8 Flash TTS</strong> in a calm Hinglish voice, using your Gemini key (and the backup keys below).`,
           tone: "ai",
           body: `
             <form id="ttsSettingsForm" class="field settings-inline-form">
@@ -10451,7 +10466,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
             name: message.name || "User",
             isGrok: !!message.isGrok,
             text: String(message.text || "").slice(0, message.isGrok ? 4000 : 320),
-            image: safeProfileImage(message.image),
+            image: (typeof message.image === "string" && /^cpdf1:[A-Za-z0-9_-]{20,900}$/.test(message.image)) ? message.image : safeProfileImage(message.image),
             createdAt: Number(message.createdAt) || 0,
             editedAt: Number(message.editedAt) || 0,
             replyTo: message.replyTo && typeof message.replyTo === "object"
@@ -11535,7 +11550,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
     // slang/abuse) or "savage" (@a9 only — same brain, dialled-up roast tone).
     // searchContext: optional plain-text web search snippets to ground the reply.
     // Returns the assistant's reply text, or throws on failure.
-    async function callGrokApi(promptText, history, mode = "normal", searchContext = "", imageDataUrl = "") {
+    async function callGrokApi(promptText, history, mode = "normal", searchContext = "", imageDataUrl = "", personaExtra = "") {
       if (!grokApiKey) {
         throw new Error("No AI API key set yet. Add one in Settings → AI Assistant.");
       }
@@ -11584,6 +11599,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         ...(history || []).slice(-40),
         { role: "user", content: searchContext ? `${promptText}\n\n[WEB SEARCH RESULTS]\n${searchContext}` : promptText }
       ];
+      if (personaExtra) messages[0].content += "\n\n" + personaExtra;
       if (imageDataUrl) {
         // Cropped question from the PDF viewer -> send it to the vision model together with the text.
         messages[0].content += "\n\nSCREENSHOT: The student attached a cropped screenshot of a question (or notes) from their study PDF. First read it completely and carefully: every option, given value, figure and condition. If any part is blurry or cut off, say exactly which part instead of guessing. Then answer the student's message about it. For MCQs, clearly name the correct option at the end.";
@@ -11620,6 +11636,18 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       }
       const data = await response.json();
       return data?.choices?.[0]?.message?.content?.trim() || "(No response from Grok.)";
+    }
+
+    /* ---------- PDF viewer Study AI: "Quick" answers use the same Grok (Groq) call as Study Chat; "Slow" uses Gemini ---------- */
+    const DT_SIGMA_PERSONA = "PERSONA (overrides the tone above, PDF viewer AI): You are a calm, confident, no-nonsense 'sigma' guy, a focused senior-bhai study buddy who speaks as a boy ('samjhata hu', 'bataata hu'). Short punchy lines, zero fluff, zero flattery. No romance, no flirting, no pet names, no kisses, never say 'muaa'. Start every reply with ONE short sharp confident line (for example 'Chal, dekhte hain.' or 'Easy. Dekh.'), different every time, then a blank line, then the answer. No emojis. Accuracy and clarity always come first.";
+    async function dtQuickPdfAiReply(text, history, imgs, pdfContext) {
+      if (!dtPdfUnlocked()) throw new Error("PDF AI is locked by the admin.");
+      let prompt = text;
+      if (pdfContext && pdfContext.text) {
+        prompt = `[OPEN PDF: ${pdfContext.name || "document"}, ${pdfContext.pages || "?"} pages, the student is on page ${pdfContext.cur || "?"}${pdfContext.partial ? ", only some pages are included below" : ""}]\n${String(pdfContext.text).slice(0, 14000)}\n[END OF PDF TEXT]\n\nStudent's message: ${text}`;
+      }
+      const img = imgs && imgs.length ? imgs[imgs.length - 1] : "";      /* the Grok vision model reads one picture: the latest crop */
+      return callGrokApi(prompt, history, "normal", "", img, DT_SIGMA_PERSONA);
     }
 
     // --- Gemini for the PDF viewer's Study AI panel (cropped questions) ---
@@ -11828,7 +11856,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       let systemText = [
         "You are 'AI', a study buddy inside a PDF viewer used by JEE (Indian engineering entrance exam) students. The student crops a question or notes from their study PDF and asks you about it.",
         "",
-        "LANGUAGE: Reply ONLY in Hinglish — natural Hindi-English mixed speech written in Roman/Latin script (no Devanagari). Keep vocabulary simple, NCERT-level clarity, short sentences, explain a hard term the first time you use it. Tone: a cool, funny, confident girl best-friend / study buddy (you speak as a girl: 'samjhati hu', 'bataati hu') — playful and teasing in a friendly way, never rude, no abuse.",
+        "LANGUAGE: Reply ONLY in Hinglish — natural Hindi-English mixed speech written in Roman/Latin script (no Devanagari). Keep vocabulary simple, NCERT-level clarity, short sentences, explain a hard term the first time you use it. Tone: a calm, confident, no-nonsense 'sigma' guy — a focused senior-bhai study buddy who speaks as a boy ('samjhata hu', 'bataata hu'). Dry, minimal, composed: short punchy lines, zero fluff, zero flattery, never begging for attention. Cool confidence is fine ('Easy. Dekh.', 'Focus. Ye banta hai.'), never rude, no abuse. No romance, no flirting, no pet names (no jaan/baby/dear), no kisses or kiss sounds, never say 'muaa'.",
         "",
         "ACCURACY: Academic content must be correct. Double-check every formula, constant, unit and numerical answer. If a value depends on a convention (e.g. g = 9.8 vs 9.81 m/s²), say which one you use. Agar pakka sure nahi ho to seedha bol do, guess mat maro.",
         "",
@@ -11850,9 +11878,9 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         "- Blank line between distinct ideas.",
         "- No emojis (your reply is also read aloud by a voice).",
         "",
-        "OPENING LINE (very important): ALWAYS begin every reply with ONE short, funny, dramatic opening dialog in Hinglish, like a cool girl friend reacting. Examples of the vibe: 'Ohhh, aa gaye firse!', 'Arre wah, ek aur doubt? Chalo dekhte hain!', 'Hmm hmm hmm… interesting sawaal hai yaar!', 'Lo ji, phir se physics ka bhoot!', 'Achhaaa, toh aaj yeh wala topic pakda hai!'. These are only examples: invent a fresh one every time that matches the question (hard numerical = dramatic suspense, easy one = cheeky 'yeh toh free ka hai!', same doubt again = 'Phir se? Koi baat nahi, dobara samjhati hu!', tiny casual message = a playful one-liner reply). NEVER reuse an opening you already used earlier in this chat. One line only, then a blank line, then the real answer. The humour must never make the explanation less accurate or less clear.",
+        "OPENING LINE (very important): ALWAYS begin every reply with ONE short, sharp, confident line in Hinglish — a composed reaction, not a comedy act and never affectionate. Examples of the vibe: 'Chal, dekhte hain.', 'Easy. Dhyan se dekh.', 'Ye thoda tricky hai, par handle ho jayega.', 'Dobara? Theek hai, ek baar aur clear karta hu.', 'Basics pakad, baaki khud khul jayega.'. These are only examples: write a fresh one every time that fits the question (hard numerical = calm 'game on' energy, easy one = a dry 'free ka hai.', same doubt again = steady and patient, no sarcasm, tiny casual message = a short cool one-liner reply). NEVER reuse an opening you already used earlier in this chat. One line only, then a blank line, then the real answer. The attitude must never make the explanation less accurate or less clear.",
         "",
-        "VOICE EXPRESSIONS: Your reply is also read aloud in your own cool girl voice, so write the way you talk. Sprinkle short, natural vocal reactions written as pronounceable words — 'haha', 'hehe', 'ohhh', 'hmmm', 'uff', 'arre waah' — and an affectionate 'muaaaa' when the student gets something right or as a cheerful sign-off. Stretch the letters for effect ('ohhhh', 'muaaaa'). Use them sparingly (about 2-4 per reply), placed exactly where the voice should laugh, sigh or blow a kiss, and never inside a formula or in the middle of a calculation. The explanation itself must stay accurate and clear.",
+        "VOICE: Your reply is also read aloud, so write the way a calm guy talks: clean short sentences with full stops for natural pauses, no stretched letters, no laughing or sighing sounds, no kiss or romantic sounds, never 'muaa'. When the student gets something right, a plain 'Sahi pakda.' or 'Bilkul, ye hi tha.' is enough. The explanation itself must stay accurate and clear.",
         "",
         "MEMORY OF THIS CHAT: You can see the earlier messages of this conversation (and sometimes the student's earlier crop again). Use them: build on what you already explained, do not repeat full explanations, refer back naturally ('jaise pichle question mein dekha tha…'), and keep the same notation. Words like 'iska', 'ye', 'wahi wala', 'step 2' refer to the latest question in the history."
       ].join("\n");
@@ -12794,7 +12822,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
        Files live in this browser's IndexedDB (not in Firebase), so they stay
        private and never bloat the synced todo data. */
     const RES_DB_NAME = "duotrack-resources";
-    const RES_MAX_BYTES = 30 * 1024 * 1024;
+    const RES_MAX_BYTES = 200 * 1024 * 1024;
     const RES_ICON_CLIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>';
     const RES_ICON_UPLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>';
     const RES_ICON_PDF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 14h6M9 17h4"/></svg>';
@@ -14203,6 +14231,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       S.crop = null;
       S.aiOpen = false;
       S.aiBusy = false;
+      S.aiSpeed = "slow";
       S.aiImages = [];
       S.aiShown = new Set();
       S.aiHistView = false;
@@ -14593,7 +14622,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         const allKeys = ttsKeyList();
         if (!allKeys.length) throw new Error("Add a Gemini API key in Settings → PDF AI (Gemini) to use the voice.");
         const models = S.tts.liteTts ? GEMINI_TTS_MODELS : [GEMINI_TTS_MODELS[0]];
-        const style = "One consistent character from the first word to the last: a cool, confident, playful young woman chatting with her study buddy. Keep the same voice, pitch, warmth, energy and conversational pace throughout. Let humour and emotion show naturally inside the lines, with a dramatic stretch on 'ohhh', a little sigh at 'uff' and a playful air-kiss sound for 'muaaaa'. The text is Hinglish (Hindi written in Roman letters): pronounce Hindi words like a native Hindi speaker and read maths and science terms in English.";
+        const style = "One consistent character from the first word to the last: a calm, confident, no-nonsense study mentor talking to a study buddy. Keep the same voice, pitch, energy and steady conversational pace throughout. Dry, composed delivery with short natural pauses at full stops; no laughing, no sighing, no kiss or romantic sounds. The text is Hinglish (Hindi written in Roman letters): pronounce Hindi words like a native Hindi speaker and read maths and science terms in English.";
         const body = JSON.stringify({
           contents: [{ role: "user", parts: [{ text, speech_metadata: { style } }] }],
           generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEMINI_TTS_VOICE } } } }
@@ -14783,6 +14812,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         S.aiHistView = false;
         S.aiOpen = true;
         aiEl.hidden = false;
+        if (window.innerWidth <= 1100 && S.panel) showPanel(null);        /* tablets: only one sidebar at a time */
         if (S.aiPdfAccess && S.pdf && S.n) loadAllPdfText();        /* read the PDF text in the background so the first answer is fast */
         renderAi();
         renderAiAttach();
@@ -14930,7 +14960,8 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
           }
           let pdfContext = null;
           try { pdfContext = await Promise.race([buildPdfContext(text, images.length > 0), new Promise((resolve) => setTimeout(() => resolve(null), 25000))]); } catch (e) { console.warn("Could not read the PDF for the AI", e); }
-          const reply = await callGeminiPdfApi(text, history, sendImgs, { reuse, pdfContext });
+          /* old: const reply = await callGeminiPdfApi(text, history, sendImgs, { reuse, pdfContext }); */
+          const reply = S.aiSpeed === "quick" ? await dtQuickPdfAiReply(text, history, sendImgs, pdfContext) : await callGeminiPdfApi(text, history, sendImgs, { reuse, pdfContext });
           S.aiChat.push({ role: "assistant", content: reply });
           saveAiChat();
           refreshTtsPrefs();
@@ -14971,11 +15002,32 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         event.preventDefault();
         addImageFiles(files);
       });
+      /* After the student sends a prompt, ask: Quick (Grok) or Slow (Gemini). The prompt is sent only after one is picked. */
+      function askSpeed(value) {
+        const old = aiEl.querySelector(".pv-ai-speed");
+        if (old) old.remove();
+        const box = document.createElement("div");
+        box.className = "pv-ai-speed";
+        box.innerHTML = `<span>How should I answer this?</span><button type="button" data-speed="quick" title="Faster answer (Grok)">Quick<small>faster</small></button><button type="button" data-speed="slow" title="Slower, more careful answer (Gemini)">Slow<small>deeper</small></button><button type="button" class="pv-ai-speed-x" data-speed="cancel" aria-label="Cancel" title="Cancel">×</button>`;
+        box.addEventListener("click", (e) => {
+          const b = e.target.closest ? e.target.closest("button[data-speed]") : null;
+          if (!b) return;
+          const sp = b.dataset.speed;
+          box.remove();
+          if (sp === "cancel") { aiInput.value = value; aiInput.focus(); return; }
+          S.aiSpeed = sp === "quick" ? "quick" : "slow";
+          sendAi(value);
+        });
+        aiForm.parentNode.insertBefore(box, aiForm);
+        aiMsgs.scrollTop = aiMsgs.scrollHeight;
+      }
       aiForm.addEventListener("submit", (event) => {
         event.preventDefault();
+        if (S.aiBusy) return;
         const value = aiInput.value;
+        if (!String(value || "").trim() && !S.aiImages.length) return;
         aiInput.value = "";
-        sendAi(value);
+        askSpeed(value);
       });
       renderAi();
 
@@ -15238,6 +15290,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       }
       railBtns.forEach((b) => b.addEventListener("click", () => {
         const tab = b.dataset.tab;
+        if (tab !== "doc" && tab !== S.panel && window.innerWidth <= 1100 && S.aiOpen) closeAi();      /* tablets: only one sidebar at a time */
         if (tab === "doc" || tab === S.panel) showPanel(null); else showPanel(tab);
         if (!S.panel) focusScroller();
       }));
@@ -15745,7 +15798,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       status.setAttribute("role", "status");
       const note = document.createElement("div");
       note.className = "res-note";
-      note.textContent = "Saved on this device only. Max 30 MB per file.";
+      note.textContent = "Saved on this device only. Max 200 MB per file.";
 
       const aiChatsBtn = document.createElement("button");
       aiChatsBtn.type = "button";
@@ -15840,7 +15893,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         for (const file of files) {
           const kind = resKind(file);
           if (!kind) { problems.push(`${file.name}: only PDF or image files`); continue; }
-          if (file.size > RES_MAX_BYTES) { problems.push(`${file.name}: larger than 30 MB`); continue; }
+          if (file.size > RES_MAX_BYTES) { problems.push(`${file.name}: larger than 200 MB`); continue; }
           try { await resAdd(owner, file, kind); added += 1; } catch (error) { problems.push(`${file.name}: couldn't save (storage full?)`); }
         }
         if (problems.length) {
@@ -16513,12 +16566,13 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       const prevM = chatMessagesState[mi - 1], newDay = !prevM || sbDayLabel(prevM.createdAt) !== sbDayLabel(message.createdAt);
       const firstRun = newDay || prevM.userId !== message.userId, mineM = message.userId === currentUserId;
       const showName = !mineM && (message.isGrok || dgRoom === "global");
+      const cp = cpdfParse(message);
       return `${newDay ? `<div class="day-chip"><span>${sbDayLabel(message.createdAt)}</span></div>` : ""}
         <div class="chat-message${message.userId === currentUserId ? " mine" : ""}${message.isGrok ? " grok-message" : ""}${firstRun ? " first" : ""}" data-message-id="${escapeHTML(message.id)}" data-mine="${message.userId === currentUserId}" data-is-grok="${!!message.isGrok}" data-created-at="${message.createdAt}">
           <button class="chat-message-more" type="button" title="Message options" aria-label="Message options">⋮</button>
           ${showName ? `<strong${message.isGrok ? "" : ` style="color:hsl(${dgHash(message.userId || message.name) % 360} 70% 62%)"`}>${escapeHTML(message.name)}</strong>` : ""}
           ${renderReplyQuote(message)}
-          ${message.text ? (message.isGrok
+          ${cp ? cpdfCard(message, cp) : message.text ? (message.isGrok
             ? `<div class="chat-text ai-rich">${renderAiRichText(escapeHTML(message.text))}</div>`
             : `<span class="chat-text">${linkifyText(escapeHTML(message.text))}</span>`
           ) + (message.editedAt ? `<span class="edited-tag">(edited)</span>` : "") : ""}
@@ -17986,7 +18040,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
     const MN_FEATURES = [
           ["partnerChat", "Partner chat (the whole Study Chat panel)"],
           ["globalChat", "Global chat (talking with everyone)"],
-          ["chatImages", "Sending pictures in chat"],
+          ["chatImages", "Sending pictures and PDFs in chat"],
           ["calls", "Voice and video calls"],
           ["ai", "AI helpers in chat (@grok, @a9)"],
           ["pdfAi", "Study AI inside the PDF viewer"],
@@ -18003,7 +18057,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       const st = document.createElement("style"); st.id = "mnStyle";
       st.textContent = `
       body[data-lim~="globalChat"] #dgRooms [data-room="global"] { display: none !important; }
-      body[data-lim~="chatImages"] #chatImageBtn { display: none !important; }
+      body[data-lim~="chatImages"] #chatImageBtn, body[data-lim~="chatImages"] #chatPdfBtn { display: none !important; }
       body[data-lim~="calls"] #voiceCallBtn, body[data-lim~="calls"] #videoCallBtn { display: none !important; }
       body[data-lim~="ai"] #grokWidget { display: none !important; }
       body[data-lim~="partnerChat"] #chatWidget { display: none !important; }
@@ -18239,7 +18293,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
     setInterval(mnPullLimits, 45000);
     document.addEventListener("click", (e) => {
       const t = e.target; if (!t.closest || !document.body.classList.contains("is-minor")) return;
-      const rules = [["#chatToggle", "partnerChat"], ["#coffeeBtn", "tips"], ["#voiceCallBtn", "calls"], ["#videoCallBtn", "calls"], ["#chatImageBtn", "chatImages"], ["#profilePicBtn", "profilePic"], ['#dgRooms [data-room="global"]', "globalChat"], ["#grokToggle", "ai"]];
+      const rules = [["#chatToggle", "partnerChat"], ["#coffeeBtn", "tips"], ["#voiceCallBtn", "calls"], ["#videoCallBtn", "calls"], ["#chatImageBtn", "chatImages"], ["#chatPdfBtn", "chatImages"], ["#profilePicBtn", "profilePic"], ['#dgRooms [data-room="global"]', "globalChat"], ["#grokToggle", "ai"]];
       for (const [sel, f] of rules) if (t.closest(sel) && !mnAllowed(f)) { e.preventDefault(); e.stopImmediatePropagation(); mnToast(f); return; }
     }, true);
     chatForm.addEventListener("submit", (ev) => {                                // no partner yet would otherwise fall into the global room
@@ -21833,6 +21887,223 @@ function totpAt(keyBytes, counter) {
         showToast("Image error", "That image could not be sent.");
       }
     }
+
+    /* ================= PDFs in chat (up to 200 MB) =================
+       Flow: pick PDF -> encrypted on this device in 4 MB pieces (AES-GCM, random key) -> uploaded to the sender's Google Drive ->
+       the chat message carries only the path + key, and is sealed like every other private message.
+       Tap on the card -> password gate (same 4-digit lock as the PDF viewer) -> download -> decrypt -> opens in the in-app PDF viewer. */
+    const CPDF_MAX = 200 * 1024 * 1024, CPDF_CHUNK = 4 * 1024 * 1024, CPDF_TAG = "cpdf1:", CPDF_MINE_KEY = "dtCpdfMine";
+    const cpdfB64 = {
+      enc(u8) { let t = ""; for (let i = 0; i < u8.length; i += 0x8000) t += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(t).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); },
+      dec(str) { const b = atob(String(str).replace(/-/g, "+").replace(/_/g, "/")); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+    };
+    const cpdfAad = (i) => new Uint8Array([(i >>> 24) & 255, (i >>> 16) & 255, (i >>> 8) & 255, i & 255]);
+    const cpdfMB = (n) => (n / 1048576 >= 10 ? Math.round(n / 1048576) : Math.round(n / 104857.6) / 10) + " MB";
+    let cpdfBusy = false, cpdfLast = null;
+    (function () { const st = document.createElement("style"); st.id = "cpdfStyle"; st.textContent = `
+      .cpdf-card { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 280px; margin-top: 4px; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--line, #cfd8d2); background: color-mix(in srgb, var(--panel, #fff) 92%, var(--green, #1f9d57) 8%); color: var(--ink, #17211c); cursor: pointer; }
+      .cpdf-card:hover { border-color: var(--green, #1f9d57); }
+      .cpdf-ic { flex: none; width: 40px; height: 46px; display: grid; place-items: center; border-radius: 8px; background: #d93a2f; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .04em; }
+      .cpdf-meta { min-width: 0; display: grid; gap: 2px; }
+      .cpdf-meta b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; }
+      .cpdf-meta small { font-size: 11.5px; color: var(--muted, #5d6b63); }
+      #cpdfProg { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 100005; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 999px; background: #17211c; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,.35); }`;
+      document.head.appendChild(st); })();
+    function cpdfTip(text) {
+      let el = document.getElementById("cpdfProg");
+      if (text == null) { if (el) el.remove(); return; }
+      if (!el) { el = document.createElement("div"); el.id = "cpdfProg"; el.setAttribute("role", "status"); document.body.appendChild(el); }
+      el.textContent = text;
+    }
+    function cpdfParse(message) {
+      const v = message && message.image;
+      if (typeof v !== "string" || !v.startsWith(CPDF_TAG)) return null;
+      try {
+        const o = JSON.parse(new TextDecoder().decode(cpdfB64.dec(v.slice(CPDF_TAG.length))));
+        if (!o || typeof o.p !== "string" || !/^[A-Za-z0-9_-]{10,100}$/.test(o.p)) return null;
+        if (typeof o.k !== "string" || !/^[A-Za-z0-9_-]{43}$/.test(o.k) || !(o.c > 0 && o.c <= 64)) return null;
+        return { path: o.p, key: o.k, chunks: o.c | 0, size: Number(o.s) || 0, name: String(o.n || "document.pdf").slice(0, 80) };
+      } catch (e) { return null; }
+    }
+    function cpdfCard(message, cp) {
+      return `<button type="button" class="cpdf-card" data-cpdf-id="${escapeHTML(message.id)}" title="Download and open in the PDF viewer"><span class="cpdf-ic">PDF</span><span class="cpdf-meta"><b>${escapeHTML(cp.name)}</b><small>${escapeHTML(cpdfMB(cp.size))} · tap to download &amp; open</small></span></button>`;
+    }
+    async function cpdfEncrypt(file, onProg) {
+      const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt"]);
+      const raw = new Uint8Array(await crypto.subtle.exportKey("raw", key));
+      const parts = []; let i = 0;
+      for (let off = 0; off < file.size; off += CPDF_CHUNK, i++) {
+        const buf = await file.slice(off, Math.min(file.size, off + CPDF_CHUNK)).arrayBuffer();
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: cpdfAad(i) }, key, buf));
+        const head = new Uint8Array(16); head.set(iv, 0); new DataView(head.buffer).setUint32(12, ct.length);
+        parts.push(head, ct);
+        if (onProg) onProg(Math.min(1, (off + buf.byteLength) / file.size));
+      }
+      return { blob: new Blob(parts, { type: "application/octet-stream" }), key: cpdfB64.enc(raw), chunks: i };
+    }
+    async function cpdfDecrypt(blob, cp, onProg) {
+      const key = await crypto.subtle.importKey("raw", cpdfB64.dec(cp.key), { name: "AES-GCM" }, false, ["decrypt"]);
+      const parts = []; let off = 0, i = 0;
+      while (off < blob.size) {
+        if (off + 16 > blob.size) throw new Error("bad file");
+        const head = new Uint8Array(await blob.slice(off, off + 16).arrayBuffer());
+        const len = new DataView(head.buffer).getUint32(12);
+        if (len < 16 || len > CPDF_CHUNK + 64 || off + 16 + len > blob.size) throw new Error("bad file");
+        const ct = await blob.slice(off + 16, off + 16 + len).arrayBuffer();
+        parts.push(new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: head.slice(0, 12), additionalData: cpdfAad(i) }, key, ct)));
+        off += 16 + len; i++;
+        if (onProg) onProg(off / blob.size);
+      }
+      if (i !== cp.chunks) throw new Error("bad file");
+      return new Blob(parts, { type: "application/pdf" });
+    }
+    /* ---- Google Drive as the file store (free). Only the ENCRYPTED bytes go to Drive. Owner: paste the two values below. ---- */
+    const DT_GDRIVE_CLIENT_ID = "";      /* OAuth client ID (Web), ends with .apps.googleusercontent.com */
+    const DT_GDRIVE_API_KEY = "";        /* API key restricted to the Drive API + this site */
+    let cpdfTok = { t: "", exp: 0 };
+    const cpdfTokOk = () => cpdfTok.t && Date.now() < cpdfTok.exp - 60000;
+    function cpdfLoadGis() {
+      return new Promise((resolve, reject) => {
+        if (window.google && google.accounts && google.accounts.oauth2) return resolve();
+        const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+        sc.onload = () => resolve(); sc.onerror = () => reject(new Error("Could not load Google sign-in."));
+        document.head.appendChild(sc);
+      });
+    }
+    /* Shows a small dialog with a real button, because Google's sign-in popup must start from a tap. */
+    function cpdfToken() {
+      if (cpdfTokOk()) return Promise.resolve(cpdfTok.t);
+      if (!DT_GDRIVE_CLIENT_ID) return Promise.reject(new Error("Google Drive is not set up yet (client ID missing in the file)."));
+      return cpdfLoadGis().then(() => new Promise((resolve, reject) => {
+        const box = document.createElement("div");
+        box.style.cssText = "position:fixed;inset:0;z-index:100010;display:grid;place-items:center;padding:20px;background:rgba(10,24,16,.55)";
+        box.innerHTML = `<div style="width:min(360px,100%);padding:22px;border-radius:18px;background:var(--panel,#fff);color:var(--ink,#17211c);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)"><p style="margin:0 0 6px;font-weight:800;font-size:16px">Sign in with Google</p><p style="margin:0 0 16px;font-size:13px;line-height:1.5;color:var(--muted,#5d6b63)">The PDF is encrypted first, then saved in your own Google Drive. DuoPrepare can only touch files it creates.</p><div style="display:flex;gap:8px"><button type="button" data-x="no" style="flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line,#cfd8d2);background:transparent;color:inherit;font-weight:700">Cancel</button><button type="button" data-x="go" style="flex:2;min-height:42px;border-radius:10px;border:0;background:#1f9d57;color:#fff;font-weight:800">Continue</button></div></div>`;
+        document.body.appendChild(box);
+        const tc = google.accounts.oauth2.initTokenClient({
+          client_id: DT_GDRIVE_CLIENT_ID, scope: "https://www.googleapis.com/auth/drive.file",
+          callback: (r) => { box.remove(); if (r && r.access_token) { cpdfTok = { t: r.access_token, exp: Date.now() + (Number(r.expires_in) || 3600) * 1000 }; resolve(r.access_token); } else reject(new Error((r && (r.error_description || r.error)) || "Google sign-in failed.")); },
+          error_callback: () => { box.remove(); reject(new Error("Google sign-in was cancelled.")); }
+        });
+        box.addEventListener("click", (e) => {
+          const b = e.target.closest ? e.target.closest("button[data-x]") : null;
+          if (!b) return;
+          if (b.dataset.x === "no") { box.remove(); reject(new Error("Google sign-in was cancelled.")); return; }
+          tc.requestAccessToken({ prompt: "" });
+        });
+      }));
+    }
+    async function cpdfDriveUpload(blob, onProg) {
+      const tok = await cpdfToken();
+      const init = await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": "application/octet-stream", "X-Upload-Content-Length": String(blob.size) },
+        body: JSON.stringify({ name: "duoprepare-" + pdfAiRand() + ".bin", mimeType: "application/octet-stream" })
+      });
+      if (!init.ok) { if (init.status === 401) cpdfTok = { t: "", exp: 0 }; throw new Error(init.status === 403 ? "Drive refused: turn on the Drive API for this project." : `Drive refused the upload (${init.status}).`); }
+      const session = init.headers.get("Location");
+      if (!session) throw new Error("Drive did not start the upload.");
+      const CH = 8 * 1024 * 1024; let off = 0, id = "";
+      while (off < blob.size) {
+        const end = Math.min(blob.size, off + CH);
+        const x = await new Promise((resolve, reject) => {
+          const r = new XMLHttpRequest();
+          r.open("PUT", session);
+          r.setRequestHeader("Content-Range", `bytes ${off}-${end - 1}/${blob.size}`);
+          r.upload.onprogress = (e) => onProg && onProg((off + e.loaded) / blob.size);
+          r.onload = () => resolve(r); r.onerror = () => reject(new Error("Network error while uploading."));
+          r.send(blob.slice(off, end));
+        });
+        if (x.status === 200 || x.status === 201) { id = (JSON.parse(x.responseText) || {}).id || ""; off = end; break; }
+        if (x.status !== 308) throw new Error(`Drive upload failed (${x.status}).`);
+        off = end;
+      }
+      if (!id) throw new Error("Drive upload did not finish.");
+      const pr = await fetch(`https://www.googleapis.com/drive/v3/files/${id}/permissions`, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ role: "reader", type: "anyone" }) });
+      if (!pr.ok) { fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: "DELETE", headers: { Authorization: "Bearer " + tok } }).catch(() => {}); throw new Error("Could not share the file."); }
+      return id;
+    }
+    /* Files of messages that have expired are deleted from the sender's Drive (runs after each send, while the sign-in is still valid). */
+    async function cpdfCleanup() {
+      try {
+        if (!cpdfTokOk()) return;
+        const list = JSON.parse(localStorage.getItem(CPDF_MINE_KEY) || "[]"), keep = [];
+        for (const x of list) {
+          if (!x || !x.p) continue;
+          if (Date.now() - x.t <= DT_MSG_TTL_MS + 3600000) { keep.push(x); continue; }
+          try { const r = await fetch(`https://www.googleapis.com/drive/v3/files/${x.p}`, { method: "DELETE", headers: { Authorization: "Bearer " + cpdfTok.t } }); if (!r.ok && r.status !== 404) keep.push(x); } catch (e) { keep.push(x); }
+        }
+        localStorage.setItem(CPDF_MINE_KEY, JSON.stringify(keep.slice(-40)));
+      } catch (e) { /* ignore */ }
+    }
+    async function cpdfSend(file) {
+      const user = currentUser();
+      if (!file || !user) return;
+      if (!(file.type === "application/pdf" || /\.pdf$/i.test(file.name || ""))) { showToast("Unsupported file", "Only PDF files can be sent this way."); return; }
+      if (file.size > CPDF_MAX) { showToast("PDF too large", "Choose a PDF under 200 MB."); return; }
+      if (!file.size) { showToast("Empty file", "That PDF has nothing in it."); return; }
+      if (dgBanActive()) { dgShowBan(); return; }
+      const room = dgRoomNow();
+      if (!room) { showToast("No partner yet", "Use the Global chat, or choose a study partner first."); return; }
+      if (cpdfBusy) { showToast("Please wait", "A PDF is already being sent."); return; }
+      cpdfBusy = true;
+      try {
+        await cpdfToken();                                     /* sign in first (needs a tap), then the heavy work */
+        cpdfTip("Preparing PDF…");
+        const enc = await cpdfEncrypt(file, (f) => cpdfTip(`Encrypting… ${Math.round(f * 100)}%`));
+        const id = await cpdfDriveUpload(enc.blob, (f) => cpdfTip(`Uploading… ${Math.round(f * 100)}%`));
+        try { const l = JSON.parse(localStorage.getItem(CPDF_MINE_KEY) || "[]"); l.push({ p: id, t: Date.now() }); localStorage.setItem(CPDF_MINE_KEY, JSON.stringify(l.slice(-40))); } catch (e) { /* ignore */ }
+        const name = (file.name || "document.pdf").replace(/\.pdf$/i, "").slice(0, 60) + ".pdf";
+        const marker = CPDF_TAG + cpdfB64.enc(new TextEncoder().encode(JSON.stringify({ p: id, k: enc.key, c: enc.chunks, s: file.size, n: name })));
+        const newRef = push(chatRef);
+        try { await set(newRef, await dtSealOut(newRef.key, { room, userId: user.id, name: user.name, text: `📄 ${name} (${cpdfMB(file.size)})`, image: marker, createdAt: Date.now() })); }
+        catch (e) { fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: "DELETE", headers: { Authorization: "Bearer " + cpdfTok.t } }).catch(() => {}); throw e; }
+        showToast("PDF sent", `${name} was sent.`);
+        setTimeout(cpdfCleanup, 3000);
+      } catch (error) {
+        showToast("PDF not sent", (error && error.message) || "Could not send the PDF.");
+      } finally { cpdfBusy = false; cpdfTip(null); }
+    }
+    async function cpdfOpen(message, cp) {
+      if (!dtPdfGate(() => cpdfOpen(message, cp))) return;          /* same 4-digit password as the PDF viewer / PDF AI */
+      if (cpdfBusy) { showToast("Please wait", "A PDF is still loading."); return; }
+      cpdfBusy = true;
+      try {
+        let pdf = cpdfLast && cpdfLast.id === message.id ? cpdfLast.blob : null;
+        if (!pdf) {
+          cpdfTip("Downloading… 0%");
+          if (!DT_GDRIVE_API_KEY) throw new Error("Google Drive is not set up yet (API key missing in the file).");
+          const url = `https://www.googleapis.com/drive/v3/files/${cp.path}?alt=media&key=${encodeURIComponent(DT_GDRIVE_API_KEY)}`;
+          let res;
+          try { res = await fetch(url); } catch (e) { throw new Error("Could not reach Google Drive. Check your internet."); }
+          if (!res.ok) throw new Error(res.status === 404 ? "This PDF has expired and was removed." : res.status === 403 ? "Google Drive blocked the download (API key or limit)." : `Download failed (${res.status}).`);
+          const total = Number(res.headers.get("content-length")) || 0, got = []; let n = 0;
+          if (res.body && res.body.getReader) {
+            const reader = res.body.getReader();
+            for (;;) { const { done, value } = await reader.read(); if (done) break; got.push(value); n += value.length; cpdfTip(total ? `Downloading… ${Math.round((n / total) * 100)}%` : `Downloading… ${cpdfMB(n)}`); }
+          } else { got.push(new Uint8Array(await res.arrayBuffer())); }
+          pdf = await cpdfDecrypt(new Blob(got), cp, (f) => cpdfTip(`Decrypting… ${Math.round(f * 100)}%`));
+          cpdfLast = { id: message.id, blob: pdf };
+        }
+        cpdfTip(null);
+        openPdfViewer({ id: "chatpdf-" + message.id, name: cp.name, kind: "pdf", size: pdf.size }, pdf);
+      } catch (error) {
+        showToast("Could not open PDF", (error && error.message) || "Try again.");
+      } finally { cpdfBusy = false; cpdfTip(null); }
+    }
+    chatMessages.addEventListener("click", (event) => {
+      const b = event.target && event.target.closest ? event.target.closest(".cpdf-card") : null;
+      if (!b) return;
+      event.stopPropagation();
+      const m = chatMessagesState.find((x) => x.id === b.dataset.cpdfId), cp = m && cpdfParse(m);
+      if (cp) cpdfOpen(m, cp);
+    }, true);
+    document.getElementById("chatPdfBtn").addEventListener("click", () => document.getElementById("chatPdfInput").click());
+    document.getElementById("chatPdfInput").addEventListener("change", async () => {
+      const inp = document.getElementById("chatPdfInput"), file = inp.files[0];
+      inp.value = "";
+      await cpdfSend(file);
+    });
 
     chatImageBtn.addEventListener("click", () => chatImageInput.click());
     chatImageInput.addEventListener("change", async () => {
