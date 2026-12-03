@@ -21959,8 +21959,8 @@ function totpAt(keyBytes, counter) {
       return new Blob(parts, { type: "application/pdf" });
     }
     /* ---- Google Drive as the file store (free). Only the ENCRYPTED bytes go to Drive. Owner: paste the two values below. ---- */
-    const DT_GDRIVE_CLIENT_ID = "";      /* OAuth client ID (Web), ends with .apps.googleusercontent.com */
-    const DT_GDRIVE_API_KEY = "";        /* API key restricted to the Drive API + this site */
+    const DT_GDRIVE_CLIENT_ID = "184032787518-1g3b61a3sl920q91obboiqplv5gr7vdr.apps.googleusercontent.com";      /* OAuth client ID (Web), ends with .apps.googleusercontent.com */
+    const DT_GDRIVE_API_KEY = "AIzaSyClN1DOX6DzGnu4SJ4j3z-L01Q-g1shOtk";        /* API key restricted to the Drive API + this site */
     let cpdfTok = { t: "", exp: 0 };
     const cpdfTokOk = () => cpdfTok.t && Date.now() < cpdfTok.exp - 60000;
     function cpdfLoadGis() {
