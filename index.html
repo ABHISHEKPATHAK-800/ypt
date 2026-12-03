@@ -4320,6 +4320,11 @@
       min-height: 42px;
     }
 
+    /* chat composer: image + PDF buttons, text box, send. Flex so hidden buttons (under-18 limits) never shift the layout */
+    #chatForm { display: flex; align-items: center; gap: 8px; }
+    #chatForm input[type="text"] { flex: 1 1 auto; min-width: 0; }
+    #chatForm > button { flex: none; }
+
     /* --- AI assistant widget --- */
     .grok-widget {
       position: fixed;
