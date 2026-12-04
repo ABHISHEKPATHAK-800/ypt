@@ -5882,6 +5882,11 @@
     .dt-skel i:nth-child(3) { width: 58%; height: 46px; border-radius: 14px; }
     @keyframes dtSkel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
     @media (prefers-reduced-motion: reduce) { .dt-skel i { animation: none; } }
+
+    /* ===== small gaps: legal note paragraph + "continue" session label ===== */
+    .ph-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, var(--panel)); font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .ph-note a { color: var(--green); font-weight: 700; }
+    .continue-session-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
   </style>
 <style id="loginRedesign">
 #loginScreen.login-screen { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: center; gap: 0 clamp(24px, 5vw, 80px); padding: clamp(28px, 5vw, 72px); min-height: 100vh;
@@ -9062,7 +9067,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
       ["pp-10", "10. Students and age", () => `<p>DuoPrepare is meant for students in classes 11 and 12 and droppers, and many are under 18. You must be at least 13 to use it; if someone younger tries, nothing is saved. Signing up through the website is for people aged 18 or over. If you are under 18, you cannot use the sign-up form: when a date of birth shows an age under 18, the form stops and saves nothing. Instead you email the admin at mrabhishek8900@gmail.com with the login ID you would like and your parent or guardian in copy. If the admin agrees, he creates a limited account for you (see ${ppGo("pp-2", "Section 2.1a")}). You then choose your own password.</p>
         <p>Under-18 accounts have fewer features. These are switched off unless the admin switches them on: partner chat, global chat, sending pictures in chat, voice and video calls, the AI helpers, the Study AI in the PDF viewer, changing the profile picture and the tips page. When you turn 18 the admin can unlock everything.</p>
         <p>DuoPrepare does not track or profile students for behaviour or advertising, and shows no ads. Parents or guardians can ask for a child's data to be viewed, corrected or removed at any time through ${ppGo("pp-16", "Section 16")}.</p>`],
-      ["pp-11", "11. Keeping and deleting data", () => `<p>Chat messages (partner and global) are deleted automatically 24 hours after they are sent. The clean-up runs whenever someone has the app open, so a message can last a little longer. Other data stays until you or the admin remove it. In chat, "Delete for me" hides a message on your device and "Delete for everyone" removes it for everyone. You can edit a message for a short time after sending it.</p>
+      ["pp-11", "11. Keeping and deleting data", () => `<p>Chat messages (partner and global) are deleted automatically 24 hours after they are sent. PDF files sent in chat are not part of this automatic 24-hour delete. The clean-up runs whenever someone has the app open, so a message can last a little longer. Other data stays until you or the admin remove it. In chat, "Delete for me" hides a message on your device and "Delete for everyone" removes it for everyone. You can edit a message for a short time after sending it.</p>
         <p>The date of birth in an access request is deleted as soon as the admin approves or rejects it. Rejected access requests are deleted two days after the admin's decision. The clean-up runs when the admin next opens the app or the admin portal, so it can take a little longer than two days.</p>
         <p>To delete your account and data, open Messages and use the Account tab. The request goes to the admin, nothing is deleted until the admin approves it, and a declined request is removed after two days.</p>
         <p>When the admin deletes an account permanently, the login, profile, study data, partner links, partner requests, the access request, the Google link, the terms record and the messages written by that account are removed. Reports about messages may be kept for moderation records. Clear your browser's site data to remove browser-only data (${ppGo("pp-2", "Section 2.7")}).</p>
@@ -9986,7 +9991,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
         ${settingsSection({
           icon: "palette",
           title: "Appearance",
-          description: "Background theme is shared by both users. Card style is personal to this device.",
+          description: (typeof dtLookLocked === "function" && dtLookLocked()) ? "The admin chooses the look (theme, card style, background and logo) for everyone." : "Background theme is shared by both users. Card style is personal to this device.",
           body: `
             <div class="theme-grid">
               ${THEME_PRESETS.map((theme) => `
@@ -17074,6 +17079,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
               return `<div class="ap-row"><strong>${escapeHTML(u.name)}</strong><span class="ap-note">${closed ? "closed" : "open"}</span><button type="button" class="ap-primary" data-ap="toggleBan" data-id="${escapeHTML(u.id)}" data-closed="${closed ? "1" : "0"}">${closed ? "Unban" : "Ban"}</button><button type="button" class="ap-primary" data-ap="chatBan" data-id="${escapeHTML(u.id)}">Chat ban</button><button type="button" class="ap-primary" data-ap="deleteAccount" data-id="${escapeHTML(u.id)}" style="background:#c0392b">Delete</button></div>`;
             }).join("") || "<p>No users loaded yet.</p>"}
           </div>
+          ${window.dtLookAdminCardHtml ? window.dtLookAdminCardHtml() : ""}
           ${mnAdminCardHtml()}
           ${gsAdminCardHtml()}
           ${window.samAdminCardHtml ? window.samAdminCardHtml() : ""}
@@ -22119,6 +22125,7 @@ function totpAt(keyBytes, counter) {
     }
     /* Files of messages that have expired are deleted from the sender's Drive (runs after each send, while the sign-in is still valid). */
     async function cpdfCleanup() {
+      return;                                                                 /* PDFs are kept: they are no longer removed from Drive after 24 h */
       try {
         if (!cpdfTokOk()) return;
         const list = JSON.parse(localStorage.getItem(CPDF_MINE_KEY) || "[]"), keep = [];
@@ -22150,7 +22157,7 @@ function totpAt(keyBytes, counter) {
         const name = (file.name || "document.pdf").replace(/\.pdf$/i, "").slice(0, 60) + ".pdf";
         const marker = CPDF_TAG + cpdfB64.enc(new TextEncoder().encode(JSON.stringify({ p: id, k: enc.key, c: enc.chunks, s: file.size, n: name })));
         const newRef = push(chatRef);
-        try { await set(newRef, await dtSealOut(newRef.key, { room, userId: user.id, name: user.name, text: `📄 ${name} (${cpdfMB(file.size)})`, image: marker, createdAt: Date.now() })); }
+        try { await set(newRef, await dtSealOut(newRef.key, { room, userId: user.id, name: user.name, text: `📄 ${name} (${cpdfMB(file.size)})`, image: marker, pdf: 1, createdAt: Date.now() })); }
         catch (e) { fetch(`https://www.googleapis.com/drive/v3/files/${id}`, { method: "DELETE", headers: { Authorization: "Bearer " + cpdfTok.t } }).catch(() => {}); throw e; }
         showToast("PDF sent", `${name} was sent.`);
         setTimeout(cpdfCleanup, 3000);
@@ -23118,12 +23125,14 @@ function totpAt(keyBytes, counter) {
 
     /* ---------- seal / open messages ---------- */
     function dtExpired(m) {
+      if (m && m.pdf) return false;                                           /* PDF files are not part of the 24 h auto-delete */
       const at = Number(m.createdAt) || 0, ex = Number(m.expiresAt) || 0;
       return dtNow() > (ex ? Math.min(ex, at + DT_MSG_TTL_MS) : at + DT_MSG_TTL_MS);
     }
     async function dtSealOut(id, p) {
       if (typeof dtMaintBlocked === "function" && dtMaintBlocked()) throw new Error("DuoPrepare is resting for maintenance. Messages are paused.");
-      const at = Number(p.createdAt) || dtNow(), out = { ...p, createdAt: at, expiresAt: at + DT_MSG_TTL_MS };
+      const at = Number(p.createdAt) || dtNow(), out = { ...p, createdAt: at };
+      if (!p.pdf) out.expiresAt = at + DT_MSG_TTL_MS;                         /* PDF files are not part of the 24 h auto-delete */
       if (!out.room || out.room === "global") return out;
       const rk = await dtRoomKey(out.room), S = (v, f) => DtE2E.seal(rk.key, v, out.room, id, out.userId, at, f);
       out.v = 1; out.kf = rk.myFp; out.rf = rk.peerFp;
@@ -25119,29 +25128,38 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
     }
     applyCardStyle(localStorage.getItem(CARD_STYLE_KEY) || "");
 
-    /* ===== Admin's look for everyone: theme, custom background, live background, card style (outline) and night/light shade =====
-       The admin's device publishes its look to Firebase (duotrack/groups/<group>/adminLook). Every other account copies it
-       and keeps it, so what the admin sees is what everyone sees. Set DT_LOOK_SYNC_NIGHT to false to leave night mode personal. */
+    /* ===== Admin's look for everyone (set in Admin Portal > "Appearance for everyone") =====
+       Theme, card style (outline), live background, device background, night/light shade and the app logo.
+       Stored at duotrack/groups/<group>/adminLook. Every device copies it and keeps it; "Give control back" removes it. */
     var dtAdminLook = null;                                                   /* var: used by guards that run earlier in the file */
-    function dtLookLocked() { return !!dtAdminLook && currentUserId !== RQ_REVIEWER_ID; }
+    function dtLookLocked() { return !!dtAdminLook; }
+    function dtLookDefaults() {
+      return { theme: localStorage.getItem(THEME_KEY) || "fresh", customBackground: safeCustomBackground(localStorage.getItem(CUSTOM_BG_KEY)) || "", liveBg: (window.DuoLive && window.DuoLive.current && window.DuoLive.current()) || "", cardStyle: localStorage.getItem(CARD_STYLE_KEY) || "", night: "", logo: "", logoDark: "" };
+    }
     (function () {
-      const DT_LOOK_SYNC_NIGHT = true;
       const lookRef = ref(database, `duotrack/groups/${GROUP_ID}/adminLook`);
-      const readLook = () => ({
-        theme: localStorage.getItem(THEME_KEY) || "fresh",
-        customBackground: safeCustomBackground(localStorage.getItem(CUSTOM_BG_KEY)) || "",
-        liveBg: (window.DuoLive && window.DuoLive.current && window.DuoLive.current()) || "",
-        cardStyle: localStorage.getItem(CARD_STYLE_KEY) || "",
-        night: localStorage.getItem(NIGHT_OVERRIDE_KEY) === "true"
-      });
-      const sameLook = (a, b) => !!a && !!b && a.theme === b.theme && a.customBackground === b.customBackground && a.liveBg === b.liveBg && a.cardStyle === b.cardStyle && (!DT_LOOK_SYNC_NIGHT || a.night === b.night);
+      const origLogos = new Map();
+      const favicon = document.querySelector('link[rel="icon"]');
+      const origFav = favicon ? favicon.getAttribute("href") : "";
+      const isImg = (v) => typeof v === "string" && v.startsWith("data:image/");
+      const esc2 = (v) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
-      /* everyone else: copy the admin's look, and put it back if someone changes it */
+      function applyLogo(look) {
+        const light = isImg(look.logo) ? look.logo : "";
+        const dark = isImg(look.logoDark) ? look.logoDark : light;
+        document.querySelectorAll("img.logo-img-light, img.logo-img-dark").forEach((img) => {
+          if (!origLogos.has(img)) origLogos.set(img, img.getAttribute("src"));
+          const want = light ? (img.classList.contains("logo-img-dark") ? dark : light) : origLogos.get(img);
+          if (want && img.getAttribute("src") !== want) img.setAttribute("src", want);
+        });
+        if (favicon) { const wf = light || origFav; if (wf && favicon.getAttribute("href") !== wf) favicon.setAttribute("href", wf); }
+      }
       function applyAdminLook() {
         const look = dtAdminLook;
-        if (!look || currentUserId === RQ_REVIEWER_ID) return;
+        document.body.classList.toggle("dt-look-locked", !!look);
+        if (!look) return;
         try {
-          const now = readLook();
+          const now = dtLookDefaults();
           const bg = safeCustomBackground(look.customBackground || "") || "";
           if (now.customBackground !== bg || now.theme !== (look.theme || "fresh")) {
             if (bg) localStorage.setItem(CUSTOM_BG_KEY, bg); else localStorage.removeItem(CUSTOM_BG_KEY);
@@ -25151,32 +25169,135 @@ body .sb-btn:focus-visible,body .sb-mascot:focus-visible,body .sb-quick button:f
           if (now.liveBg !== live && window.DuoLive && window.DuoLive.set) window.DuoLive.set(live);
           const card = look.cardStyle || "";
           if (now.cardStyle !== card) applyCardStyle(card);
-          if (DT_LOOK_SYNC_NIGHT && now.night !== !!look.night) {
-            personalNightMode = !!look.night;
-            localStorage.setItem(NIGHT_OVERRIDE_KEY, String(personalNightMode));
-            applyPersonalNightMode();
+          if (look.night === "on" || look.night === "off") {
+            const wantNight = look.night === "on";
+            if (localStorage.getItem(NIGHT_OVERRIDE_KEY) !== String(wantNight)) {
+              personalNightMode = wantNight;
+              localStorage.setItem(NIGHT_OVERRIDE_KEY, String(wantNight));
+              applyPersonalNightMode();
+            }
           }
+          applyLogo(look);
         } catch (e) { console.warn("Could not apply the admin look", e); }
       }
       onValue(lookRef, (snap) => {
         const v = snap.val();
         dtAdminLook = v && typeof v === "object" && typeof v.theme === "string" ? v : null;
+        if (!dtAdminLook) { document.body.classList.remove("dt-look-locked"); applyLogo({}); }
         applyAdminLook();
       }, (err) => console.warn("Admin look not readable (check the Firebase rules for adminLook)", err));
+      setInterval(applyAdminLook, 2000);                                        /* put it back if someone changes it */
 
-      /* the admin: publish whenever the look changes */
-      let lastJson = "", holdUntil = 0;
-      setInterval(() => {
-        if (currentUserId !== RQ_REVIEWER_ID) { applyAdminLook(); return; }
-        if (Date.now() < holdUntil) return;
-        const look = readLook(), json = JSON.stringify(look);
-        if (json === lastJson) return;
-        lastJson = json;
-        set(lookRef, { ...look, by: currentUserId, updatedAt: Date.now() }).catch((err) => {
-          console.warn("Could not publish the admin look (check the Firebase rules for adminLook)", err);
-          lastJson = ""; holdUntil = Date.now() + 60000;
+      async function publish(patch) {
+        const next = { ...(dtAdminLook || dtLookDefaults()), ...patch, updatedAt: Date.now() };
+        await set(lookRef, next);
+        dtAdminLook = next; applyAdminLook();
+        return next;
+      }
+      window.dtLookPublish = publish;
+      window.dtLookRelease = async () => { await set(lookRef, null); dtAdminLook = null; document.body.classList.remove("dt-look-locked"); applyLogo({}); };
+
+      /* ---- Admin Portal card ---- */
+      const st = document.createElement("style");
+      st.textContent = `
+        body.dt-look-locked .theme-grid, body.dt-look-locked #uploadBgBtn, body.dt-look-locked #resetAppearanceBtn { display: none !important; }
+        #adminPortal .ap-sub { margin: 12px 0 2px; font-size: 11.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #9aa7bd; }
+        #adminPortal .ap-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 4px; align-items: center; }
+        #adminPortal .ap-chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 999px; border: 1px solid #25314a; background: #0f1624; color: #dbe4f5; font-size: 13px; font-weight: 700; cursor: pointer; }
+        #adminPortal .ap-chip i { width: 16px; height: 16px; border-radius: 50%; border: 1px solid rgba(255,255,255,.25); flex: none; background-size: cover; }
+        #adminPortal .ap-chip.on { background: #5b6cff; border-color: #5b6cff; color: #fff; }
+        #adminPortal .ap-chip:disabled { opacity: .55; }
+        #adminPortal .ap-logo-prev { width: 46px; height: 46px; object-fit: contain; border-radius: 10px; background: #0f1624; border: 1px solid #25314a; padding: 4px; }
+      `;
+      document.head.appendChild(st);
+
+      const chip = (kind, id, label, on, swatch) => `<button type="button" class="ap-chip${on ? " on" : ""}" data-look="${kind}" data-v="${esc2(id)}">${swatch ? `<i style="background: ${swatch}"></i>` : ""}${esc2(label)}</button>`;
+      function cardHtml() {
+        const L = dtAdminLook, cur = L || dtLookDefaults();
+        const themes = THEME_PRESETS.map((t) => chip("theme", t.id, t.name, !!L && cur.theme === t.id, t.swatch)).join("");
+        const cards = CARD_STYLES.map((c) => chip("card", c.id, c.name, !!L && (cur.cardStyle || "") === c.id)).join("");
+        const lives = [{ id: "", name: "Off", swatch: "" }].concat(window.DuoLive ? window.DuoLive.list : []).map((x) => chip("live", x.id, x.name, !!L && (cur.liveBg || "") === x.id, x.swatch)).join("");
+        const nightVal = typeof cur.night === "string" ? cur.night : "";
+        const nights = [["", "Personal"], ["off", "Light"], ["on", "Dark"]].map(([v, n]) => chip("night", v, n, !!L && nightVal === v)).join("");
+        const hasBg = !!(L && isImg(L.customBackground)), hasLogo = !!(L && isImg(L.logo));
+        return `<div class="ap-card" id="apLookCard">
+          <h2>Appearance for everyone</h2>
+          <p>${L ? "Active: every account on every device follows what you pick here." : "Not set yet: every account uses its own look. Pick anything below to set it for everyone."}</p>
+          <div class="ap-sub">Theme</div><div class="ap-chips">${themes}</div>
+          <div class="ap-sub">Card style (outline)</div><div class="ap-chips">${cards}</div>
+          <div class="ap-sub">Live background</div><div class="ap-chips">${lives}</div>
+          <div class="ap-sub">Shade (night mode)</div><div class="ap-chips">${nights}</div>
+          <div class="ap-sub">Background image</div>
+          <div class="ap-chips"><label class="ap-chip">Upload image<input type="file" id="apLookBg" accept="image/*" hidden></label>${hasBg ? `<button type="button" class="ap-chip" data-look="bgclear">Remove image</button>` : ""}</div>
+          <div class="ap-sub">App logo</div>
+          <div class="ap-chips">${hasLogo ? `<img class="ap-logo-prev" alt="Current logo" src="${L.logo}">` : ""}<label class="ap-chip">${hasLogo ? "Change logo" : "Upload logo"}<input type="file" id="apLookLogo" accept="image/*" hidden></label>${hasLogo ? `<label class="ap-chip">${isImg(L.logoDark) ? "Change dark-mode logo" : "Add dark-mode logo"}<input type="file" id="apLookLogoDark" accept="image/*" hidden></label><button type="button" class="ap-chip" data-look="logoclear">Back to original logo</button>` : ""}</div>
+          <p class="ap-note">The logo shows in the top bar, on the login screen and as the browser tab icon. Without a dark-mode logo, the same one is used in night mode.</p>
+          <div class="ap-row">${L ? `<button type="button" data-look="release">Give control back (everyone picks their own)</button>` : ""}</div>
+        </div>`;
+      }
+      window.dtLookAdminCardHtml = cardHtml;
+      const rerender = () => { const c = document.getElementById("apLookCard"); if (c) c.outerHTML = cardHtml(); };
+
+      document.addEventListener("click", async (e) => {
+        const b = e.target.closest && e.target.closest("#apLookCard [data-look]");
+        if (!b) return;
+        const kind = b.dataset.look, v = b.dataset.v || "";
+        b.disabled = true;
+        try {
+          if (kind === "theme") await publish({ theme: v });
+          else if (kind === "card") await publish({ cardStyle: v });
+          else if (kind === "live") await publish({ liveBg: v });
+          else if (kind === "night") await publish({ night: v });
+          else if (kind === "bgclear") await publish({ customBackground: "" });
+          else if (kind === "logoclear") await publish({ logo: "", logoDark: "" });
+          else if (kind === "release") { if (window.confirm("Let everyone choose their own appearance again?")) await window.dtLookRelease(); }
+          showToast("Saved", kind === "release" ? "Everyone can pick their own look again." : "Applied for everyone.");
+        } catch (err) { showToast("Error", "Could not save. Check the Firebase rules for adminLook."); }
+        rerender();
+      });
+
+      function logoToDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          if (!file || !/^image\//.test(file.type)) { reject(new Error("Choose an image file.")); return; }
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Could not read that image."));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error("Could not open that image."));
+            img.onload = () => {
+              for (const side of [256, 192, 128]) {
+                const k = Math.min(1, side / Math.max(img.width, img.height));
+                const c = document.createElement("canvas");
+                c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                const url = c.toDataURL("image/png");
+                if (url.length < 250000) { resolve(url); return; }
+              }
+              reject(new Error("That logo is too detailed. Try a simpler or smaller image."));
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
         });
-      }, 2000);
+      }
+      document.addEventListener("change", async (e) => {
+        const id = e.target && e.target.id;
+        if (id !== "apLookBg" && id !== "apLookLogo" && id !== "apLookLogoDark") return;
+        const file = e.target.files && e.target.files[0];
+        e.target.value = "";
+        if (!file) return;
+        try {
+          if (id === "apLookBg") {
+            if (file.size > 6000000) throw new Error("Choose a background image under 6 MB.");
+            await publish({ customBackground: await imageFileToDataUrl(file, 1400, 0.72) });
+          } else {
+            const url = await logoToDataUrl(file);
+            await publish(id === "apLookLogo" ? { logo: url } : { logoDark: url });
+          }
+          showToast("Saved", "Applied for everyone.");
+        } catch (err) { showToast("Error", (err && err.message) || "Could not save that image."); }
+        rerender();
+      });
     })();
     document.getElementById("modalBody").addEventListener("click", (event) => {
       const pick = event.target.closest(".cs-option");
