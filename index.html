@@ -6324,6 +6324,7 @@ body:is(.theme-night, .night-override) .pyq-tag { filter: drop-shadow(0 0 10px r
 .pyqv{position:fixed;inset:0;z-index:2147483001;display:none;flex-direction:column;background:#0f1524}.pyqv.on{display:flex}
 .pyqv-bar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:#2b2210;color:#ffd34d;border-bottom:1px solid rgba(255,205,70,.5)}.pyqv-bar b{flex:1;font-size:14px}.pyqv-bar a{color:#ffe9a8;font-size:13px}
 .pyqv-bar button{border:0;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;background:#ffd34d;color:#4a3000}.pyqv iframe{flex:1;width:100%;border:0;background:#fff}
+.pyqx-note{margin:14px 0 0;font-size:11.5px;line-height:1.5;color:#ead9a2;opacity:.9}.pyqx-note a{color:#ffd34d}.pyqx-in{width:100%;margin:2px 0 8px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,214,90,.6);background:#14110a;color:#fff;font:inherit;font-size:16px}.pyqx-go{width:100%;padding:12px;border:0;border-radius:12px;font-weight:800;font-size:15px;cursor:pointer;color:#4a3000;background:linear-gradient(135deg,#fff0a8,#ffd34d 45%,#f2a900)}.pyqx-err{min-height:18px;margin:0 0 8px;font-size:13px;color:#ff9db1}
 @media(max-width:420px){.pyqx-grid{grid-template-columns:1fr}}
 </style>
 <style id="polishTheme">
@@ -17147,6 +17148,7 @@ body .chat-widget.sb-full .chat-panel > .sb-walls { position: absolute; width: 3
           ${mnAdminCardHtml()}
           ${gsAdminCardHtml()}
           ${window.samAdminCardHtml ? window.samAdminCardHtml() : ""}
+          ${window.premiumAdminCardHtml ? window.premiumAdminCardHtml() : ""}
           ${window.dtkAdminCardHtml ? window.dtkAdminCardHtml() : ""}
           ${dtMaintAdminCardHtml()}
           ${dtPdfAdminCardHtml()}
@@ -27160,19 +27162,64 @@ TASK: ${task} Output only the message text (plus the optional @@ and ## lines). 
       const boot = setInterval(() => { if ($("logoutBtn") && typeof currentUser === "function") { clearInterval(boot); try { init(); } catch (e) { console.warn("Study toolkit:", e); } } }, 600);
       window.dtk = { goalStats, reviewRev, newRev, dueRevs, trimPatch, removeIdle, awaySec, csvOf, overview, pomoAdvance, annActive, mistakeStats, _init: init, _slow: slowTick, _trusted: trusted, _open: openKit, _render: render, _act: onAction, _data: data };
     })();
+  
+    /* ---- Premium PYQ lock: shared by everyone, password set by the administrator. Only a hash is saved. ---- */
+    const premiumRef = ref(database, `duotrack/groups/${GROUP_ID}/premiumLock`);
+    let premiumLock = null;      // null = never set: locked, default password
+    const PREM_DEFAULT = "abhi@9905";
+    onValue(premiumRef, (snap) => { premiumLock = snap.val(); });
+    const premOn = () => !(premiumLock && premiumLock.on === false);
+    const premVer = () => String((premiumLock && premiumLock.ver) || 0);
+    window.dtPremiumCheck = async (pw) => {
+      pw = String(pw || ""); if (!pw) return false;
+      if (premiumLock && premiumLock.hash) return dtPbkdf2Verify(premiumLock.hash, "duotrack-premium|" + pw);
+      return pw === PREM_DEFAULT;
+    };
+    window.dtPremiumGate = () => { if (!premOn()) return true; try { return localStorage.getItem("dtPremOK") === premVer(); } catch (e) { return false; } };
+    window.dtPremiumGrant = () => { try { localStorage.setItem("dtPremOK", premVer()); } catch (e) { /* ignore */ } };
+    window.premiumAdminCardHtml = () => `<div class="ap-card" id="premAdmin">
+      <h2>🔒 Premium PYQs lock</h2>
+      <p>Status: <b>${premOn() ? "Locked" : "Unlocked for everyone"}</b>. ${premiumLock && premiumLock.hash ? "A custom password is set." : "Still using the default password."} Only a hash is saved. Saving a new password or turning the lock on again asks everyone to enter the password again.</p>
+      <div class="lc-form"><label>New premium password (at least 6)<input type="password" data-prem="pw" autocomplete="new-password" maxlength="60"></label>
+        <button type="button" class="ap-primary" data-prem-ap="save">Save password</button> <button type="button" data-prem-ap="toggle">${premOn() ? "Turn lock OFF" : "Turn lock ON"}</button>
+        <p class="ap-note" data-prem="msg"></p></div></div>`;
+    document.addEventListener("click", async (e) => {
+      const b = e.target.closest && e.target.closest("[data-prem-ap]"); if (!b) return;
+      const portal = document.getElementById("adminPortal"); if (!portal || portal.hidden) return;      // administrator portal only
+      const card = b.closest(".ap-card"), msg = card.querySelector('[data-prem="msg"]'), pw = card.querySelector('[data-prem="pw"]').value;
+      b.disabled = true; msg.textContent = "Saving...";
+      try {
+        const next = { on: true, ver: Date.now() };
+        if (premiumLock && premiumLock.hash) next.hash = premiumLock.hash;
+        if (b.dataset.premAp === "save") {
+          if (pw.length < 6) { msg.textContent = "The password needs at least 6 characters."; return; }
+          next.hash = await dtPbkdf2Make("duotrack-premium|" + pw);
+        } else next.on = !premOn();
+        await set(premiumRef, next); premiumLock = next;
+        showToast("Saved", b.dataset.premAp === "save" ? "Premium password updated." : (next.on ? "Premium lock is ON." : "Premium lock is OFF."));
+        renderAdminPortal();
+      } catch (x) { msg.textContent = "Could not save: " + ((x && x.message) || x); }
+      finally { b.disabled = false; }
+    });
   </script>
 
 <div id="pyqChooser" class="pyqx"><div class="pyqx-card" role="dialog" aria-modal="true" aria-label="Choose PYQ paper"><button class="pyqx-x" data-pyq-close aria-label="Close">✕</button><div class="pyqx-kicker">★ PREMIUM · SELECTED PYQs</div><h3>Which paper do you want to practise?</h3><div class="pyqx-grid">
 <button class="pyqx-opt" data-pyq="pyq-2021-chemistry.html" data-t="2021 Chemistry · Selected PYQs"><span class="yr">2021</span><b>Chemistry</b><small>299 questions · Test + Quiz mode</small></button>
-<button class="pyqx-opt" data-pyq="pyq-2023-chemistry.html" data-t="2023 Chemistry · Selected PYQs"><span class="yr">2023</span><b>Chemistry</b><small>200 questions · Test + Quiz mode</small></button></div></div></div>
+<button class="pyqx-opt" data-pyq="pyq-2023-chemistry.html" data-t="2023 Chemistry · Selected PYQs"><span class="yr">2023</span><b>Chemistry</b><small>200 questions · Test + Quiz mode</small></button></div><p class="pyqx-note">DuoPrepare is open-source, but we can’t distribute copyrighted content. These are JEE Main previous-year questions. If you think any of it is copyrighted, email <a href="mailto:mrabhishek@gmail.com">mrabhishek@gmail.com</a> and we will remove it within 24–48 hours.</p></div></div>
+<div id="pyqLock" class="pyqx"><div class="pyqx-card" role="dialog" aria-modal="true" aria-label="Premium password"><button class="pyqx-x" data-pyq-lclose aria-label="Close">✕</button><div class="pyqx-kicker">🔒 PREMIUM MATERIAL</div><h3>Enter the premium password</h3><input id="pyqLockPw" class="pyqx-in" type="password" autocomplete="off" placeholder="Password"><p class="pyqx-err" id="pyqLockErr"></p><button class="pyqx-go" id="pyqLockGo">Unlock</button><p class="pyqx-note">DuoPrepare is open-source, but we can’t distribute copyrighted content. These are JEE Main previous-year questions. If you think any of it is copyrighted, email <a href="mailto:mrabhishek@gmail.com">mrabhishek@gmail.com</a> and we will remove it within 24–48 hours.</p></div></div>
 <div id="pyqViewer" class="pyqv"><div class="pyqv-bar"><b id="pyqvTitle"></b><a id="pyqvNew" target="_blank" rel="noopener">Open in new tab ↗</a><button id="pyqvClose">✕ Close</button></div><iframe id="pyqvFrame" title="Selected PYQs" allow="fullscreen"></iframe></div>
 <script>
 (function(){const ch=document.getElementById('pyqChooser'),vw=document.getElementById('pyqViewer'),fr=document.getElementById('pyqvFrame');
+const lk=document.getElementById('pyqLock'),lpw=document.getElementById('pyqLockPw'),ler=document.getElementById('pyqLockErr');
+function openL(){lpw.value='';ler.textContent='';lk.classList.add('on');setTimeout(function(){lpw.focus()},60)}function closeL(){lk.classList.remove('on')}
+function gate(){if(window.dtPremiumGate&&window.dtPremiumGate())openC();else openL()}
+async function tryUnlock(){if(!window.dtPremiumCheck){ler.textContent='Still connecting, try again in a moment.';return}ler.textContent='Checking...';let ok=false;try{ok=await window.dtPremiumCheck(lpw.value)}catch(x){}if(ok){window.dtPremiumGrant();closeL();openC()}else ler.textContent='Wrong password. Ask the admin.'}
+lpw.addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock()});
 function openC(){ch.classList.add('on')}function closeC(){ch.classList.remove('on')}
 function openV(u,t){closeC();document.getElementById('pyqvTitle').textContent=t;document.getElementById('pyqvNew').href=u;fr.src=u;vw.classList.add('on');document.documentElement.style.overflow='hidden'}
 function closeV(){vw.classList.remove('on');fr.src='about:blank';document.documentElement.style.overflow=''}
-document.addEventListener('click',function(e){if(e.target.closest('#pyqTag'))return openC();const o=e.target.closest('[data-pyq]');if(o)return openV(o.dataset.pyq,o.dataset.t);if(e.target.closest('[data-pyq-close]')||e.target===ch)return closeC();if(e.target.closest('#pyqvClose'))closeV()});
-document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.id==='pyqTag'){e.preventDefault();openC()}if(e.key==='Escape'){if(vw.classList.contains('on'))closeV();else closeC()}});})();
+document.addEventListener('click',function(e){if(e.target.closest('#pyqTag'))return gate();const o=e.target.closest('[data-pyq]');if(o)return openV(o.dataset.pyq,o.dataset.t);if(e.target.closest('[data-pyq-close]')||e.target===ch)return closeC();if(e.target.closest('[data-pyq-lclose]')||e.target===lk)return closeL();if(e.target.closest('#pyqLockGo'))return tryUnlock();if(e.target.closest('#pyqvClose'))closeV()});
+document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&document.activeElement&&document.activeElement.id==='pyqTag'){e.preventDefault();openC()}if(e.key==='Escape'){if(vw.classList.contains('on'))closeV();else{closeC();closeL()}}});})();
 </script>
 </body>
 </html>
