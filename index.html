@@ -309,102 +309,61 @@ if(!ok){$("aerr").textContent="Only the admin can sign in here.";return}
 er.textContent="";P.getElementById("loginId").value=id;P.getElementById("password").value=pw;f.dispatchEvent(new parent.Event("submit",{cancelable:true,bubbles:true}));$("aerr").textContent="Checking…";
 for(var i=0;i<48;i++){await new Promise(function(r){setTimeout(r,250)});if(parent.dtAdminIn()){shut();return}if(er.textContent){$("aerr").textContent=er.textContent;return}}
 $("aerr").textContent="No answer. Check your internet and try again."};
-/*EDU BUDDY: on-screen cursor character. It can only use this planner's controls (whitelist in act()). AI goes through the app's own Groq relay.*/
-var den=document.createElement("div");den.id="den";den.innerHTML='<button type="button" id="mic">Turn on "Hi Edu" voice</button>';$("ac").appendChild(den);
-document.body.insertAdjacentHTML("beforeend",'<div id="bud" class="sleep" role="button" tabindex="0" aria-label="Wake Edu"><svg viewBox="0 0 90 100" width="74" height="82"><path class="body" d="M7 7Q10 4 16 7L68 28Q86 37 86 58Q84 88 52 89Q24 89 17 66L6 14Q5 10 7 7Z"/><g class="eyes"><circle cx="39" cy="49" r="10"/><circle cx="64" cy="49" r="10"/><g class="pup"><circle cx="39" cy="50" r="6"/><circle cx="64" cy="50" r="6"/><circle class="gl" cx="41" cy="47" r="2.2"/><circle class="gl" cx="66" cy="47" r="2.2"/></g><rect class="lid" x="28" y="38" width="22" height="22" rx="11"/><rect class="lid" x="53" y="38" width="22" height="22" rx="11"/><path class="shut" d="M31 51Q39 57 47 51M56 51Q64 57 72 51"/></g><ellipse class="cheek" cx="30" cy="65" rx="6" ry="3.5"/><ellipse class="cheek" cx="74" cy="65" rx="6" ry="3.5"/><path class="mouth"/></svg><i class="z">z z</i></div><form id="say" hidden><div class="dots"><i></i><i></i><i></i><i></i></div><p id="out" role="status"></p><input id="cmd" placeholder="Ask or tell Edu…" autocomplete="off" maxlength="300"></form>');
-document.head.insertAdjacentHTML("beforeend",'<style>#ac{display:flex;flex-direction:column}#den{flex:1;min-height:128px;display:flex;align-items:flex-end;justify-content:center}#mic{font-size:11px;padding:5px 10px}\
-#bud{position:fixed;left:0;top:0;z-index:15;cursor:pointer;transition:transform .7s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 6px 8px #0007)}#bud svg{display:block;transition:rotate .5s;animation:hov 2.4s ease-in-out infinite alternate}@keyframes hov{to{translate:0 -5px}}\
-#bud .body{fill:var(--y);stroke:#fff;stroke-width:4;stroke-linejoin:round}#bud .eyes>circle{fill:#fff}#bud .pup{fill:#17211c;transition:translate .15s}\
-#bud .lid{fill:var(--y);transform-box:fill-box;transform-origin:top;transform:scaleY(0);animation:blink 4s infinite}@keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}\
-#bud .mouth{d:path("M30 56Q38 63 46 58");fill:none;stroke:#17211c;stroke-width:3;stroke-linecap:round;transition:d .2s}\
-#bud.listen .mouth{d:path("M34 57Q39 66 44 59");fill:#7a2e2e}#bud.think .mouth{d:path("M31 60Q38 58 46 61")}#bud.think .lid{animation:none;transform:scaleY(.45)}#bud.talk .mouth{animation:yap .28s infinite alternate;fill:#7a2e2e}@keyframes yap{from{d:path("M32 58Q39 60 45 59")}to{d:path("M32 56Q38 70 45 58")}}\
-#bud.sleep svg{rotate:-78deg;animation:none}#bud.sleep .lid{animation:none;transform:scaleY(1)}#bud.sleep .mouth{d:path("M34 59Q38 62 43 60")}#bud .z{position:absolute;right:-8px;top:0;opacity:0;font:800 14px system-ui;color:var(--y)}#bud.sleep .z{animation:zz 2.6s infinite}@keyframes zz{40%{opacity:1}100%{opacity:0;translate:12px -24px}}\
-#say{position:fixed;z-index:14;width:min(280px,90vw);background:var(--panel);border:2px solid var(--y);border-radius:18px;padding:10px;display:grid;gap:7px;box-shadow:0 14px 34px #0009}#say[hidden]{display:none}#out{max-height:120px;overflow:auto;font-size:14px;color:var(--ink)}#say input{width:100%;padding:8px 10px;flex:none}\
-.dots{display:none;gap:6px;justify-content:center;height:18px;align-items:center}.busy .dots{display:flex}.dots i{width:9px;height:9px;border-radius:9px;background:var(--y);animation:dot .9s ease-in-out infinite}.dots i:nth-child(2){animation-delay:.12s}.dots i:nth-child(3){animation-delay:.24s}.dots i:nth-child(4){animation-delay:.36s}@keyframes dot{50%{scale:1 2.2}}\
-.poke{outline:4px solid var(--y)!important;outline-offset:2px}@media(max-height:760px){#den{min-height:96px}#bud svg{width:54px;height:60px}}</style>');
-document.head.insertAdjacentHTML("beforeend",'<style>#bud .pup .gl{fill:#fff}#bud .cheek{fill:#ff6f8b;opacity:.65}#bud .shut{fill:none;stroke:#17211c;stroke-width:3;stroke-linecap:round;opacity:0}\
-#bud .mouth{d:path("M45 67Q52 74 59 67")}#bud.listen .mouth{d:path("M47 68Q52 80 57 68Q52 64 47 68")}#bud.listen .eyes>circle{r:11.5px}#bud.think .mouth{d:path("M46 71Q52 68 58 71")}#bud.think .pup{translate:2px -4px!important}\
-#bud.talk .mouth{animation:yap .25s infinite alternate;fill:#7a2e2e}@keyframes yap{from{d:path("M46 68Q52 71 58 68Z")}to{d:path("M46 67Q52 84 58 67Z")}}#bud.happy .mouth{d:path("M43 66Q52 82 61 66Z");fill:#7a2e2e}#bud.happy .cheek{opacity:1}\
-#bud.sleep svg{rotate:90deg;animation:snore 3s ease-in-out infinite}@keyframes snore{50%{scale:1.06 .95}}#bud.sleep .shut{opacity:1}#bud.sleep .eyes>circle,#bud.sleep .pup,#bud.sleep .lid{opacity:0}#bud.sleep .mouth{d:path("M48 69Q52 73 56 69")}\
-#say{width:min(290px,90vw);border-radius:22px;padding:13px}#out{max-height:150px;line-height:1.45}.dots i:nth-child(1){background:#4f8cff}.dots i:nth-child(2){background:#ff5f6d}.dots i:nth-child(3){background:#ffc93c}.dots i:nth-child(4){background:#3ccf7e}</style>');
-var B=$("bud"),say=$("say"),away=false,busy=false,napT=0,hist=[];
-function mood(m){B.setAttribute("class",m||"")}
-function place(x,y){B.style.transform="translate("+Math.max(4,Math.min(innerWidth-80,x))+"px,"+Math.max(4,Math.min(innerHeight-90,y))+"px)";
-if(!say.hidden){say.style.left=Math.max(8,Math.min(innerWidth-say.offsetWidth-8,x>innerWidth/2?x-say.offsetWidth+20:x+50))+"px";say.style.top=Math.max(8,Math.min(innerHeight-say.offsetHeight-8,y>innerHeight/2?y-say.offsetHeight-6:y+70))+"px"}}
-function home(){var r=den.getBoundingClientRect();if(r.width)place(r.left+r.width/2-37,r.top+r.height/2-58);else place(innerWidth-90,innerHeight-150)}
-function come(){clearTimeout(napT);away=true;say.hidden=false;var r=den.getBoundingClientRect();if(r.width)place(r.right+20,r.top-10);else place(innerWidth-90,innerHeight-160)}
-function nap(){away=false;say.hidden=true;say.classList.remove("busy");mood("sleep");home()}
-function later(ms){clearTimeout(napT);napT=setTimeout(function(){if(!busy&&document.activeElement!==$("cmd"))nap();else later(4000)},ms)}
-function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
-async function go(el){if(!el)return;el.scrollIntoView({block:"nearest"});await wait(150);var r=el.getBoundingClientRect();place(r.left+r.width/2-10,r.top+r.height/2-6);await wait(750);el.classList.add("poke");await wait(250);el.classList.remove("poke")}
-function tab(i){var b=$("nav").children[i];if(getComputedStyle($("nav")).display!=="none")b.click()}
-function find(n){return all.filter(function(c){return c[0].toLowerCase()===String(n).toLowerCase()})[0]}
-async function showCh(c){tab(1);var i=D.blocks.findIndex(function(b){return b.indexOf(c)>=0});await go($("bt").children[i]);$("bt").children[i].click();return [].filter.call($("cs").children,function(d){return d.querySelector("a").textContent===c[0]})[0]}
-var links=[];async function act(a){var c=a.chapter&&find(a.chapter),el;
-if(a.type==="log"&&c){var n=Math.round(+a.count);if(!n)return;el=await showCh(c);await go(el.querySelector('[data-n="'+(n<0?-1:n>=10?10:1)+'"]'));var o=S.ch[c[0]]||0,v=Math.min(c[1],Math.max(0,o+n));S.ch[c[0]]=v;add(v-o);plan();qlabel()}
-else if(a.type==="tick"&&c&&TK.indexOf(a.set)>=0){el=await showCh(c);el.querySelector("details").open=true;openC[c[0]]=true;var k=c[0]+"|"+a.set,inp=[].filter.call(el.querySelectorAll("input"),function(x){return x.dataset.k===k})[0];if(inp){await go(inp.parentNode);if(inp.checked!==(a.done!==false))inp.parentNode.click()}}
-else if(a.type==="timer"){tab(2);var on=$("go").textContent==="Pause";if(a.op==="reset"){await go($("rs"));$("rs").click()}else if((a.op==="start"&&!on)||(a.op==="pause"&&on)){await go($("go"));$("go").click()}}
-else if(a.type==="theme"){tab(2);el=document.querySelector('#th [data-t="'+(["dawn","forest","sakura","night"].indexOf(a.name)>=0?a.name:"forest")+'"]');await go(el);el.click()}
-else if(a.type==="open"){var u=c?c[2]:(D.cols.concat(D.extra).filter(function(x){return x[0].toLowerCase()===String(a.set).toLowerCase()})[0]||[])[1];if(u&&!window.open(u,"_blank","noopener"))links.push(u)}}
-function pressable(){return [].filter.call(document.querySelectorAll("main button,main summary,#nav button"),function(e){return e.id!=="mic"&&e.id!=="so"&&e.getClientRects().length})}
-function btext(e){return e.textContent.trim().replace(/\s+/g," ")}
-async function extra(a){if(a.type==="click"){var el=pressable().filter(function(e){return btext(e).toLowerCase()===String(a.text).toLowerCase()})[0];if(el){await go(el);el.click()}}
-else if(a.type==="scroll"){$("pl").scrollBy({top:a.dir==="up"?-300:300,behavior:"smooth"})}}
-async function run(text){text=String(text).trim();if(!text||busy)return;if(/^(stop listening|mic off|turn off (the )?mic)/i.test(text)){micOff();return}if(/^(go to )?sleep\b/i.test(text)){nap();return}if(/^(sign|log) ?(me )?out\b/i.test(text)){tab(2);soArm();come();say.classList.remove("busy");$("out").textContent="Tap Sign out to confirm.";later(5000);return}busy=true;come();links=[];$("out").textContent="“"+text+"”";say.classList.add("busy");mood("think");
-try{var btns=Array.from(new Set(pressable().map(btext)));var sys='You are Edu, a tiny friendly cursor helper inside a JEE physics planner. Decide whether the user asks a question or gives a task. Reply ONLY as JSON {"reply":"under 80 words, plain text, in the same language as the user","actions":[]}. Actions: {"type":"log","chapter":name,"count":integer, negative to remove},{"type":"tick","chapter":name,"set":one of '+TK.join("/")+',"done":true|false},{"type":"timer","op":"start"|"pause"|"reset"},{"type":"theme","name":"dawn"|"forest"|"sakura"|"night"},{"type":"open","chapter":name} or {"type":"open","set":column or extra name}. Also {"type":"click","text":exact label from buttons} and {"type":"scroll","dir":"up"|"down"}. For general study questions, just answer with no actions. Use exact chapter names. Never invent actions; if you cannot do something, say so. State: '+JSON.stringify({buttons:btns,today:$("today").textContent,timer:$("clk").textContent,chapters:all.map(function(c){return[c[0],S.ch[c[0]]||0,c[1]]}),sets:D.cols.concat(D.extra).map(function(x){return x[0]})});
-var res=await parent.fetch("https://api.groq.com/openai/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai/gpt-oss-120b",reasoning_effort:"low",max_tokens:900,response_format:{type:"json_object"},messages:[{role:"system",content:sys}].concat(hist,[{role:"user",content:text}])})});
-if(!res.ok)throw new Error("AI error "+res.status);var j=JSON.parse((await res.json()).choices[0].message.content);
-hist=hist.concat({role:"user",content:text},{role:"assistant",content:JSON.stringify(j)}).slice(-6);
-var acts=(Array.isArray(j.actions)?j.actions:[]).slice(0,8);for(var i=0;i<acts.length;i++){await act(acts[i]);await extra(acts[i])}
-say.classList.remove("busy");come();$("out").textContent=String(j.reply||"Done.");links.forEach(function(u){var a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=" Open link";$("out").appendChild(a)});if(acts.length){mood("happy");await wait(900)}await speak($("out").textContent)}
-catch(e){say.classList.remove("busy");mood("");$("out").textContent="I couldn’t do that: "+e.message}
-busy=false;later(5000)}
-function wake(){come();mood("listen");say.classList.add("busy");$("out").textContent="I’m listening…";later(9000)}
-B.onclick=function(){if(busy)return;wake();say.classList.remove("busy");$("cmd").focus()};B.onkeydown=function(e){if(e.key==="Enter")B.onclick()};
-say.onsubmit=function(e){e.preventDefault();var t=$("cmd").value;$("cmd").value="";$("cmd").blur();run(t)};
-say.onkeydown=function(e){if(e.key==="Escape"){$("cmd").blur();nap()}};
-addEventListener("pointermove",function(e){if(B.getAttribute("class")==="sleep")return;var r=B.getBoundingClientRect(),dx=e.clientX-r.left-30,dy=e.clientY-r.top-35,m=Math.hypot(dx,dy)||1;B.querySelector(".pup").style.translate=dx/m*3.5+"px "+dy/m*3.5+"px"});
-/*SIGN OUT + BUDDY EXTRAS*/
+/*SIGN OUT*/
 $("th").insertAdjacentHTML("beforeend",'<button type="button" id="so">Sign out</button>');
-var soT=0;
-function soReset(){soT=0;$("so").textContent="Sign out"}
-function soArm(){clearTimeout(soT);$("so").textContent="Tap again to sign out";soT=setTimeout(soReset,4000)}
-$("so").onclick=function(){if(!soT){soArm();return}clearTimeout(soT);soReset();
-var out=parent.document.getElementById("logoutBtn");if(!out){$("so").textContent="Couldn’t sign out";return}
-if($("go").textContent==="Pause")$("go").click();save();hist=[];if(rec)rec.abort();if(window.speechSynthesis)speechSynthesis.cancel();nap();out.click()};
-say.insertAdjacentHTML("afterbegin",'<button type="button" id="shut" aria-label="Close">×</button>');
-say.insertAdjacentHTML("beforeend",'<div id="tips">'+["Start the timer","What should I solve next?","How am I doing today?"].map(function(t){return '<button type="button">'+t+'</button>'}).join("")+'</div>');
-$("shut").onclick=function(){$("cmd").blur();if(window.speechSynthesis)speechSynthesis.cancel();nap()};
-$("tips").onclick=function(e){if(e.target.tagName==="BUTTON")run(e.target.textContent)};
-setInterval(function(){var c=B.getAttribute("class");if(c==="sleep"||c==="think")return;if(Math.random()<.3)B.querySelector(".pup").style.translate=(Math.random()*6-3)+"px "+(Math.random()*4-2)+"px"},1500);
-document.head.insertAdjacentHTML("beforeend",'<style>#so{border-color:#ff8a7a!important;color:#ff8a7a!important}\
-#say{padding-top:30px!important}#shut{position:absolute;top:4px;right:8px;border:0;background:none;padding:0 6px;font-size:20px;color:var(--muted)}\
-#tips{display:flex;flex-wrap:wrap;gap:5px}#tips button{font-size:12px;padding:4px 9px;border-radius:20px}.busy #tips{display:none}\
-#bud::before{content:"";position:absolute;inset:4px;border-radius:50%;pointer-events:none;opacity:0}#bud.listen::before{animation:ring 1.2s ease-out infinite}@keyframes ring{from{opacity:1;box-shadow:0 0 0 0 var(--y)}to{opacity:0;box-shadow:0 0 0 22px transparent}}\
-#bud.happy svg{animation:hop .45s ease-in-out 2}@keyframes hop{50%{translate:0 -14px;scale:.94 1.08}}\
-@media(prefers-reduced-motion:reduce){#bud::before,#bud svg{animation:none!important}}</style>');
-var SR=parent.SpeechRecognition||parent.webkitSpeechRecognition,rec=null,want=false,heard=0,talking=false;
-var WAKE=/\b(hi|hey|hai|high|hello)[\s,]*(edu|eddu|edoo|edo|idu|adu|eddie|eddy|ed you)\b[\s,.!?]*/i;
-function hidden(){return window.frameElement&&window.frameElement.style.display==="none"}
-function micLabel(t){$("mic").textContent=t}
-function speak(t){return new Promise(function(res){var sy=window.speechSynthesis;if(!sy){res();return}
-talking=true;if(rec)rec.abort();mood("talk");var u=new SpeechSynthesisUtterance(t),done=false;u.lang="en-IN";u.pitch=1.3;
-function end(){if(done)return;done=true;talking=false;mood("");res()}
-u.onend=u.onerror=end;sy.cancel();sy.speak(u);setTimeout(end,3000+t.length*90)})}
-function listen(){if(!want||rec||talking||hidden())return;rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang="en-IN";
-rec.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(busy||talking)continue;var t=e.results[i][0].transcript.trim(),m=t.match(WAKE),fin=e.results[i].isFinal;
-if(!fin){if(m||Date.now()-heard<9000){come();mood("listen");say.classList.add("busy");$("out").textContent=m?t.slice(m.index+m[0].length)||"I’m listening…":t;later(9000)}continue}
-if(m){var rest=t.slice(m.index+m[0].length);if(rest.length>2){heard=0;run(rest)}else{wake();speak("Yes, tell me").then(function(){heard=Date.now();mood("listen")})}}
-else if(Date.now()-heard<9000){heard=0;run(t)}}};
-rec.onerror=function(e){if(e.error==="not-allowed"||e.error==="service-not-allowed"||e.error==="audio-capture"){want=false;micHelp(e.error)}};
-rec.onend=function(){rec=null;setTimeout(listen,400)};try{rec.start();micLabel('Mic on: say "Hi Edu"')}catch(x){rec=null}}
-function micHelp(code){micLabel("Mic blocked. Tap to retry");come();say.classList.remove("busy");mood("");
-$("out").textContent=code==="audio-capture"||code==="NotFoundError"?"No microphone found. Connect one, or check your computer’s sound settings.":code==="service-not-allowed"?"This browser doesn’t allow voice typing here. Try Google Chrome or Edge.":"Mic is blocked. Click the icon left of the web address (or ⋮ in the installed app), set Microphone to Allow, then reload. Also check that your computer lets the browser use the mic. (Error: "+code+")";later(20000)}
-async function askMic(){try{var st=await parent.navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(function(t){t.stop()});return true}catch(e){micHelp(e.name);return false}}
-function micOff(){want=false;S.mic=0;save();if(rec)rec.abort();micLabel('Turn on "Hi Edu" voice');nap()}
-$("mic").onclick=async function(){if(!SR){micLabel("Voice needs Chrome or Edge");return}if(want){micOff();return}if(!await askMic())return;nap();want=true;S.mic=1;save();listen()};
-if(!SR)micLabel("Voice needs Chrome or Edge");else if(S.mic!==0)askMic().then(function(ok){if(ok){want=true;listen()}});
-setInterval(function(){if(hidden()){if(rec)rec.abort()}else{if(!away)home();listen()}},700);addEventListener("resize",home);setTimeout(home,900);
+var soT=0;function soReset(){soT=0;$("so").textContent="Sign out"}
+$("so").onclick=function(){if(!soT){$("so").textContent="Again to sign out";soT=setTimeout(soReset,5000);return}clearTimeout(soT);soReset();
+var out=parent.document.getElementById("logoutBtn");if(!out)return;if($("go").textContent==="Pause")$("go").click();save();eyeStop();out.click()};
+/*EYE CONTROL: camera frames are processed on this device only*/
+var CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",MODEL="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
+$("ac").insertAdjacentHTML("beforeend",'<div id="eye"><video id="cam" muted playsinline></video><p id="es" role="status">Move the pointer with your eyes. Close both eyes for half a second to click.</p><span><button type="button" id="eb" class="p">Start eye control</button><button type="button" id="ec" hidden>Recalibrate</button></span></div>');
+document.body.insertAdjacentHTML("beforeend",'<div id="ptr" hidden></div><div id="dot" hidden></div><p id="msg" hidden></p>');
+document.head.insertAdjacentHTML("beforeend",'<style>#eye{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}#eye span{display:flex;gap:6px}#eye button{font-size:12px;padding:6px 10px}#es{font-size:12px}\
+#cam{width:120px;min-height:0;flex:0 1 90px;border-radius:12px;transform:scaleX(-1);display:none}#eye.on #cam{display:block}\
+#ptr{position:fixed;z-index:30;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid var(--y);background:#fff3;box-shadow:0 0 12px #000a;pointer-events:none;transition:scale .15s}#ptr.shut{scale:.55;background:var(--y)}\
+#dot{position:fixed;z-index:31;width:28px;height:28px;margin:-14px;border-radius:50%;background:var(--y);border:8px solid #fff;pointer-events:none}\
+#msg{position:fixed;z-index:29;left:50%;top:45%;translate:-50% -50%;background:var(--panel);color:var(--ink);border:2px solid var(--y);border-radius:16px;padding:14px 18px;text-align:center;pointer-events:none}\
+.aim{outline:3px solid var(--y)!important;outline-offset:2px}[hidden]{display:none!important}</style>');
+var lm=null,stream=null,on=false,W=null,cal=null,px=innerWidth/2,py=innerHeight/2,aim=null,shutAt=0,lastClick=0,lastT=-1,run=0;
+function es(t){$("es").textContent=t}
+function setAim(e){if(aim===e)return;if(aim)aim.classList.remove("aim");aim=e;if(e)e.classList.add("aim")}
+function eyeStop(){run++;on=false;cal=null;shutAt=0;if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;setAim(null);$("ptr").hidden=$("dot").hidden=$("msg").hidden=$("ec").hidden=true;$("eye").classList.remove("on");$("eb").disabled=false;$("eb").textContent="Start eye control";es("Eye control is off.")}
+async function eyeStart(){var id=++run;$("eb").disabled=true;es("Asking for the camera…");
+try{var st=await parent.navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:"user"}});if(id!==run){st.getTracks().forEach(function(t){t.stop()});return}stream=st;
+$("cam").srcObject=st;$("eye").classList.add("on");await $("cam").play();es("Loading eye tracker…");
+if(!lm){var v=await import(CDN+"/vision_bundle.mjs"),files=await v.FilesetResolver.forVisionTasks(CDN+"/wasm");lm=await v.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true})}
+if(id!==run)return;on=true;$("eb").disabled=false;$("eb").textContent="Stop eye control";$("ec").hidden=false;calibrate();loop(id)}
+catch(e){eyeStop();es(e.name==="NotAllowedError"?"Camera is blocked. Allow it in site settings, then try again.":e.name==="NotFoundError"?"No camera found.":"Couldn’t start: "+e.message)}}
+$("eb").onclick=function(){on?eyeStop():eyeStart()};$("ec").onclick=function(){calibrate()};
+addEventListener("keydown",function(e){if(e.key==="Escape"&&on)eyeStop()});
+function calibrate(){var P=[];[.5,.06,.94].forEach(function(y){[.5,.04,.96].forEach(function(x){P.push([x,y])})});cal={p:P,i:0,t:performance.now(),X:[],Y:[]};W=null;setAim(null);$("ptr").hidden=true}
+function features(r){var m=r.faceLandmarks[0],b={};r.faceBlendshapes[0].categories.forEach(function(c){b[c.categoryName]=c.score});
+function eye(ir,a,c){var w=m[c].x-m[a].x||1e-4;return[(m[ir].x-(m[a].x+m[c].x)/2)/w,(m[ir].y-(m[a].y+m[c].y)/2)/w]}
+var l=eye(468,33,133),q=eye(473,362,263),n=m[1];
+return{blink:Math.min(b.eyeBlinkLeft,b.eyeBlinkRight),f:[1,(l[0]+q[0])*3,(l[1]+q[1])*5,(b.eyeLookUpLeft+b.eyeLookUpRight-b.eyeLookDownLeft-b.eyeLookDownRight),(n.x-.5)*3,(n.y-.5)*3,(n.x-(m[234].x+m[454].x)/2)*8,(n.y-(m[10].y+m[152].y)/2)*8]}}
+/* ridge regression: solve (X'X + kI) w = X'y */
+function fit(X,y){var n=X[0].length,A=[],r,c,k;for(r=0;r<n;r++){A[r]=[];for(c=0;c<=n;c++){var t=0;for(k=0;k<X.length;k++)t+=X[k][r]*(c<n?X[k][c]:y[k]);A[r][c]=t+(r===c&&r?.02:0)}}
+for(c=0;c<n;c++)for(r=0;r<n;r++)if(r!==c){var m=A[r][c]/A[c][c];for(k=c;k<=n;k++)A[r][k]-=m*A[c][k]}return A.map(function(a,i){return a[n]/a[i]})}
+function calStep(d,now){var p=cal.p[cal.i],x=p[0]*innerWidth,y=p[1]*innerHeight,age=now-cal.t;$("dot").hidden=false;$("dot").style.left=x+"px";$("dot").style.top=y+"px";
+$("msg").hidden=false;$("msg").textContent="Look at the dot until it moves ("+(cal.i+1)+" of 9). Keep your head still.";
+if(!d||d.blink>.35){return}if(age>800){cal.X.push(d.f);cal.Y.push(p)}
+if(age>2000){cal.i++;cal.t=now;if(cal.i<9)return;$("dot").hidden=$("msg").hidden=true;
+if(cal.X.length<40){es("Face not seen well. Add light and recalibrate.");cal=null;return}
+W=[0,1].map(function(a){return fit(cal.X,cal.Y.map(function(v){return v[a]}))});cal=null;$("ptr").hidden=false;es("On. Blink slowly to click. Press Esc to stop.")}}
+var SEL="button,summary,a[href],label";
+function nearest(x,y){var best=null,bd=60;document.querySelectorAll(SEL).forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||e.disabled)return;var d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
+if(d<bd){var h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(h&&(e===h||e.contains(h))){bd=d;best=e}}});return best}
+function press(e){if(e.tagName==="A"){var w=window.open(e.href,"_blank");if(w)w.opener=null;else es("Allow pop-ups for this site to open links by blinking.")}else e.click()}
+function move(d,now){
+if(d.blink>.45){if(!shutAt)shutAt=now;$("ptr").classList.add("shut");return}
+if(shutAt){var held=now-shutAt;shutAt=0;$("ptr").classList.remove("shut");if(held>350&&held<1500&&now-lastClick>900&&aim){lastClick=now;press(aim)}return}
+if(d.blink>.3)return;
+var o=W.map(function(w){return w.reduce(function(a,v,i){return a+v*d.f[i]},0)}),x=Math.max(0,Math.min(innerWidth-1,o[0]*innerWidth)),y=Math.max(0,Math.min(innerHeight-1,o[1]*innerHeight)),k=Math.min(.35,.06+Math.hypot(x-px,y-py)/1500);
+px+=(x-px)*k;py+=(y-py)*k;$("ptr").style.translate=px+"px "+py+"px";setAim(nearest(px,py))}
+function loop(id){if(id!==run)return;var v=$("cam"),now=performance.now();
+if(v.readyState>1&&v.currentTime!==lastT){lastT=v.currentTime;var r=lm.detectForVideo(v,now),d=r.faceLandmarks.length?features(r):null;if(cal)calStep(d,now);else if(W&&d)move(d,now);else shutAt=0}
+requestAnimationFrame(function(){loop(id)})}
+setInterval(function(){if(on&&window.frameElement&&window.frameElement.style.display==="none")eyeStop()},700);
 }
 if(Date.now()>=Date.parse("2027-01-22T00:00:00+05:30"))return;
 var css=document.createElement("style");css.textContent="#appScreen{display:none!important}";document.documentElement.appendChild(css);
@@ -412,7 +371,7 @@ document.addEventListener("DOMContentLoaded",function(){
 var l=document.getElementById("loginScreen"),f;
 window.dtAdminIn=function(){var p=document.getElementById("adminPortal");return !!(p&&!p.hidden)||document.body.classList.contains("admin-editing")};setInterval(chk,500);
 function chk(){var adm=window.dtAdminIn(),inn=(!l||l.classList.contains("hidden"))&&!adm&&!document.getElementById("dtMaint");css.disabled=adm;
-if(inn&&!f){f=document.createElement("iframe");f.title="EDUNITI planner";f.allow="autoplay; microphone";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647";f.srcdoc='<!doctype html><meta charset="utf-8"><body><script>('+EDU+')()<\/script>';document.body.appendChild(f)}
+if(inn&&!f){f=document.createElement("iframe");f.title="EDUNITI planner";f.allow="autoplay; camera";f.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;z-index:2147483647";f.srcdoc='<!doctype html><meta charset="utf-8"><body><script>('+EDU+')()<\/script>';document.body.appendChild(f)}
 if(f)f.style.display=inn?"":"none"}
 if(l)new MutationObserver(chk).observe(l,{attributes:true,attributeFilter:["class"]});chk()});
 })();
