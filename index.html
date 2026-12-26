@@ -83,7 +83,7 @@ section:nth-of-type(2){animation-delay:.1s}section:nth-of-type(3){animation-dela
 document.body.insertAdjacentHTML("afterbegin",'<svg id="bg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" opacity=".5" d="M0 600V470L150 390 290 460 470 350 620 440 800 370V600Z"/><path fill="currentColor" d="M0 600V540L200 470 380 545 560 480 800 540V600Z"/></svg>');
 document.querySelector("header").insertAdjacentHTML("afterend",'<section><p id="quote"></p><div class="row"><button id="nq">Another quote</button></div></section><section><h2>Theme</h2><div class="row" id="th"><button data-t="dawn">Warrior dawn</button><button data-t="forest">Forest</button><button data-t="sakura">Sakura</button><button data-t="night">Night</button></div></section>');
 var QS=["The battle is today’s 131. Win that one.","A warrior shows up, even on the slow days.","Every wrong answer shows you where to strike next.","Quiet work now, loud result later.","You don’t need to feel ready. Solve the next one.","Sharpen the sword: revise what you missed.","Tired is a signal to rest well, then return."],qi=new Date().getDate();
-function quote(){var e=$("quote");e.textContent=QS[qi++%QS.length];e.style.animation="none";e.offsetWidth;e.style.animation=""}
+function quote(){var e=$("quote");if(!e)return;e.textContent=QS[qi++%QS.length];e.style.animation="none";e.offsetWidth;e.style.animation=""}
 quote();$("nq").onclick=quote;setInterval(quote,20000);
 function theme(t){de.dataset.t=t;document.querySelectorAll("#th button").forEach(function(b){b.className=b.dataset.t==t?"p":""})}
 theme(S.theme||"dawn");document.querySelectorAll("#th button").forEach(function(b){b.onclick=function(){S.theme=b.dataset.t;save();theme(S.theme)}});
@@ -316,52 +316,75 @@ $("so").onclick=function(){if(!soT){$("so").textContent="Again to sign out";soT=
 var out=parent.document.getElementById("logoutBtn");if(!out)return;if($("go").textContent==="Pause")$("go").click();save();eyeStop();out.click()};
 /*EYE CONTROL: camera frames are processed on this device only*/
 var CDN="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14",MODEL="https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
-$("ac").insertAdjacentHTML("beforeend",'<div id="eye"><video id="cam" muted playsinline></video><p id="es" role="status">Move the pointer with your eyes. Close both eyes for half a second to click.</p><span><button type="button" id="eb" class="p">Start eye control</button><button type="button" id="ec" hidden>Recalibrate</button></span></div>');
-document.body.insertAdjacentHTML("beforeend",'<div id="ptr" hidden></div><div id="dot" hidden></div><p id="msg" hidden></p>');
+$("ac").insertAdjacentHTML("beforeend",'<div id="eye"><video id="cam" muted playsinline></video><canvas id="zm" width="360" height="110"></canvas><p id="es" role="status">Move the pointer with your eyes. Close both eyes for half a second to click.</p><span><button type="button" id="eb" class="p">Start eye control</button><button type="button" id="ec" hidden>Scan and recalibrate</button></span></div>');
+document.body.insertAdjacentHTML("beforeend",'<div id="veil" hidden></div><canvas id="big" width="360" height="110" hidden></canvas><div id="ptr" hidden></div><div id="dot" hidden></div><p id="msg" hidden></p>');
 document.head.insertAdjacentHTML("beforeend",'<style>#eye{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}#eye span{display:flex;gap:6px}#eye button{font-size:12px;padding:6px 10px}#es{font-size:12px}\
 #cam{width:120px;min-height:0;flex:0 1 90px;border-radius:12px;transform:scaleX(-1);display:none}#eye.on #cam{display:block}\
 #ptr{position:fixed;z-index:30;left:0;top:0;width:30px;height:30px;margin:-15px;border-radius:50%;border:3px solid var(--y);background:#fff3;box-shadow:0 0 12px #000a;pointer-events:none;transition:scale .15s}#ptr.shut{scale:.55;background:var(--y)}\
 #dot{position:fixed;z-index:31;width:28px;height:28px;margin:-14px;border-radius:50%;background:var(--y);border:8px solid #fff;pointer-events:none}\
 #msg{position:fixed;z-index:29;left:50%;top:45%;translate:-50% -50%;background:var(--panel);color:var(--ink);border:2px solid var(--y);border-radius:16px;padding:14px 18px;text-align:center;pointer-events:none}\
+#cam{position:absolute;opacity:0;width:1px!important;height:1px}#zm{width:200px;max-width:100%;border-radius:12px;transform:scaleX(-1);display:none}#eye.on #zm{display:block}#eye.on #cam{display:block}\
+#veil{position:fixed;inset:0;z-index:27;background:#000d}#big{position:fixed;z-index:28;left:50%;top:83%;width:240px;translate:-50% -50%;transform:scaleX(-1);border:2px solid var(--y);border-radius:14px}#big.scan{top:42%;width:min(640px,92vw)}#msg.low{top:68%}\
 .aim{outline:3px solid var(--y)!important;outline-offset:2px}[hidden]{display:none!important}</style>');
 var lm=null,stream=null,on=false,W=null,cal=null,px=innerWidth/2,py=innerHeight/2,aim=null,shutAt=0,lastClick=0,lastT=-1,run=0;
 function es(t){$("es").textContent=t}
 function setAim(e){if(aim===e)return;if(aim)aim.classList.remove("aim");aim=e;if(e)e.classList.add("aim")}
-function eyeStop(){run++;on=false;cal=null;shutAt=0;if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;setAim(null);$("ptr").hidden=$("dot").hidden=$("msg").hidden=$("ec").hidden=true;$("eye").classList.remove("on");$("eb").disabled=false;$("eb").textContent="Start eye control";es("Eye control is off.")}
+function eyeStop(){run++;on=false;cal=null;shutAt=0;if(stream)stream.getTracks().forEach(function(t){t.stop()});stream=null;setAim(null);$("veil").hidden=$("big").hidden=true;$("ptr").hidden=$("dot").hidden=$("msg").hidden=$("ec").hidden=true;$("eye").classList.remove("on");$("eb").disabled=false;$("eb").textContent="Start eye control";es("Eye control is off.")}
 async function eyeStart(){var id=++run;$("eb").disabled=true;es("Asking for the camera…");
-try{var st=await parent.navigator.mediaDevices.getUserMedia({video:{width:640,height:480,facingMode:"user"}});if(id!==run){st.getTracks().forEach(function(t){t.stop()});return}stream=st;
+try{var st=await parent.navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"}});if(id!==run){st.getTracks().forEach(function(t){t.stop()});return}stream=st;
 $("cam").srcObject=st;$("eye").classList.add("on");await $("cam").play();es("Loading eye tracker…");
-if(!lm){var v=await import(CDN+"/vision_bundle.mjs"),files=await v.FilesetResolver.forVisionTasks(CDN+"/wasm");lm=await v.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true})}
+if(!lm){var v=await import(CDN+"/vision_bundle.mjs"),files=await v.FilesetResolver.forVisionTasks(CDN+"/wasm");lm=await v.FaceLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:MODEL},runningMode:"VIDEO",numFaces:1,outputFaceBlendshapes:true,outputFacialTransformationMatrixes:true})}
 if(id!==run)return;on=true;$("eb").disabled=false;$("eb").textContent="Stop eye control";$("ec").hidden=false;calibrate();loop(id)}
 catch(e){eyeStop();es(e.name==="NotAllowedError"?"Camera is blocked. Allow it in site settings, then try again.":e.name==="NotFoundError"?"No camera found.":"Couldn’t start: "+e.message)}}
 $("eb").onclick=function(){on?eyeStop():eyeStart()};$("ec").onclick=function(){calibrate()};
 addEventListener("keydown",function(e){if(e.key==="Escape"&&on)eyeStop()});
-function calibrate(){var P=[];[.5,.06,.94].forEach(function(y){[.5,.04,.96].forEach(function(x){P.push([x,y])})});cal={p:P,i:0,t:performance.now(),X:[],Y:[]};W=null;setAim(null);$("ptr").hidden=true}
-function features(r){var m=r.faceLandmarks[0],b={};r.faceBlendshapes[0].categories.forEach(function(c){b[c.categoryName]=c.score});
-function eye(ir,a,c){var w=m[c].x-m[a].x||1e-4;return[(m[ir].x-(m[a].x+m[c].x)/2)/w,(m[ir].y-(m[a].y+m[c].y)/2)/w]}
-var l=eye(468,33,133),q=eye(473,362,263),n=m[1];
-return{blink:Math.min(b.eyeBlinkLeft,b.eyeBlinkRight),f:[1,(l[0]+q[0])*3,(l[1]+q[1])*5,(b.eyeLookUpLeft+b.eyeLookUpRight-b.eyeLookDownLeft-b.eyeLookDownRight),(n.x-.5)*3,(n.y-.5)*3,(n.x-(m[234].x+m[454].x)/2)*8,(n.y-(m[10].y+m[152].y)/2)*8]}}
-/* ridge regression: solve (X'X + kI) w = X'y */
-function fit(X,y){var n=X[0].length,A=[],r,c,k;for(r=0;r<n;r++){A[r]=[];for(c=0;c<=n;c++){var t=0;for(k=0;k<X.length;k++)t+=X[k][r]*(c<n?X[k][c]:y[k]);A[r][c]=t+(r===c&&r?.02:0)}}
+var thr=.45,fx=null,fy=null;
+function calibrate(){es("Scanning and calibrating. Press Esc to cancel.");cal={scan:1,good:0,blinks:[],t:performance.now()};W=null;shutAt=0;setAim(null);$("ptr").hidden=$("dot").hidden=true;$("veil").hidden=$("big").hidden=$("msg").hidden=false;$("big").className="scan";$("msg").className="low";$("msg").textContent="Face scan: look at the screen"}
+function zoom(m){var v=$("cam"),W0=v.videoWidth,H0=v.videoHeight,x=(m[33].x+m[263].x)/2*W0,y=(m[33].y+m[263].y)/2*H0,w=Math.abs(m[263].x-m[33].x)*W0*1.35,h=w*110/360;
+[$("zm"),$("big")].forEach(function(c){var g=c.getContext("2d");g.drawImage(v,x-w/2,y-h/2,w,h,0,0,360,110);g.strokeStyle="#ffd166";g.lineWidth=2;[468,473].forEach(function(i){g.beginPath();g.arc((m[i].x*W0-x+w/2)*360/w,(m[i].y*H0-y+h/2)*110/h,9,0,7);g.stroke()})})}
+function light(){var d=$("zm").getContext("2d").getImageData(0,0,360,110).data,t=0,i;for(i=0;i<d.length;i+=160)t+=d[i]+d[i+1]+d[i+2];return t/(d.length/160)/3}
+function features(r){var m=r.faceLandmarks[0],b={},v=$("cam"),R=(v.videoWidth||16)/(v.videoHeight||9),T=r.facialTransformationMatrixes[0].data;r.faceBlendshapes[0].categories.forEach(function(c){b[c.categoryName]=c.score});
+/* iris position measured along and across each eye's own axis, so head tilt cancels out */
+function eye(ir,a,c,top,low){var ux=(m[c].x-m[a].x)*R,uy=m[c].y-m[a].y,L=Math.hypot(ux,uy)||1e-4,dx=(m[ir].x-(m[a].x+m[c].x)/2)*R,dy=m[ir].y-(m[a].y+m[c].y)/2;return[(dx*ux+dy*uy)/L/L,(dy*ux-dx*uy)/L/L,Math.hypot((m[low].x-m[top].x)*R,m[low].y-m[top].y)/L]}
+var l=eye(468,33,133,159,145),q=eye(473,362,263,386,374),gx=(l[0]+q[0])/2,gy=(l[1]+q[1])/2,up=(b.eyeLookUpLeft+b.eyeLookUpRight-b.eyeLookDownLeft-b.eyeLookDownRight)/2;
+return{m:m,blink:Math.min(b.eyeBlinkLeft,b.eyeBlinkRight),f:[gx,gy,up,(l[2]+q[2])/2,gx*gx,gy*gy,gx*gy,up*up,T[2],T[6],T[8],T[9],T[12],T[13],T[14]]}}
+function solve(X,y){var n=X[0].length,A=[],r,c,k;for(r=0;r<n;r++){A[r]=[];for(c=0;c<=n;c++){var t=0;for(k=0;k<X.length;k++)t+=X[k][r]*(c<n?X[k][c]:y[k]);A[r][c]=t+(r===c&&r?X.length*.004:0)}}
 for(c=0;c<n;c++)for(r=0;r<n;r++)if(r!==c){var m=A[r][c]/A[c][c];for(k=c;k<=n;k++)A[r][k]-=m*A[c][k]}return A.map(function(a,i){return a[n]/a[i]})}
-function calStep(d,now){var p=cal.p[cal.i],x=p[0]*innerWidth,y=p[1]*innerHeight,age=now-cal.t;$("dot").hidden=false;$("dot").style.left=x+"px";$("dot").style.top=y+"px";
-$("msg").hidden=false;$("msg").textContent="Look at the dot until it moves ("+(cal.i+1)+" of 9). Keep your head still.";
-if(!d||d.blink>.35){return}if(age>800){cal.X.push(d.f);cal.Y.push(p)}
-if(age>2000){cal.i++;cal.t=now;if(cal.i<9)return;$("dot").hidden=$("msg").hidden=true;
-if(cal.X.length<40){es("Face not seen well. Add light and recalibrate.");cal=null;return}
-W=[0,1].map(function(a){return fit(cal.X,cal.Y.map(function(v){return v[a]}))});cal=null;$("ptr").hidden=false;es("On. Blink slowly to click. Press Esc to stop.")}}
+function train(X,Y){var n=X[0].length,mu=[],sd=[],i;for(i=0;i<n;i++){mu[i]=X.reduce(function(a,x){return a+x[i]},0)/X.length;sd[i]=Math.sqrt(X.reduce(function(a,x){return a+Math.pow(x[i]-mu[i],2)},0)/X.length)||1}
+function z(f){return[1].concat(f.map(function(v,i){return Math.max(-3,Math.min(3,(v-mu[i])/(sd[i]+.004)))}))}
+var Z=X.map(z),w=[0,1].map(function(a){return solve(Z,Y.map(function(p){return p[a]}))});return function(f){var q=z(f);return w.map(function(c){return c.reduce(function(a,v,i){return a+v*q[i]},0)})}}
+function median(a){return a.slice().sort(function(x,y){return x-y})[a.length>>1]}
+function scan(d,now){var m=d&&d.m,tip="No face found. Face the camera.";
+if(m){var w=Math.abs(m[454].x-m[234].x),cx=m[1].x;tip=w<.16?"Move closer":w>.5?"Move back a little":Math.abs(cx-.5)>.18?"Move to the middle of the camera":light()<55?"Too dark. Turn a light towards your face":""}
+if(tip){cal.good=0;cal.blinks=[];cal.t=now;$("msg").textContent="Face scan: "+tip;return}
+cal.good+=Math.min(100,now-cal.t);cal.t=now;cal.blinks.push(d.blink);$("msg").textContent="Scanning your eyes… "+Math.min(100,Math.round(cal.good/25))+"%";
+if(cal.good<2500)return;thr=Math.min(.65,Math.max(.4,median(cal.blinks)+.25));
+var P=[];[[.5,.5],[.04,.06],[.5,.06],[.96,.06],[.96,.5],[.96,.94],[.5,.94],[.04,.94],[.04,.5],[.27,.28],[.73,.28],[.73,.72],[.27,.72],[.3,.5],[.5,.3],[.7,.7]].forEach(function(p){P.push(p)});
+cal={p:P,i:0,t:now,s:[],X:[],Y:[],err:[]};$("big").className="";$("msg").className="low"}
+function calStep(d,now){if(cal.scan){scan(d,now);return}
+var p=cal.p[cal.i],age=now-cal.t,test=cal.i>=13;$("dot").hidden=false;$("dot").style.left=p[0]*innerWidth+"px";$("dot").style.top=p[1]*innerHeight+"px";
+$("msg").textContent=(test?"Accuracy check ":"Look at the dot ")+(cal.i+1)+" of 16";
+if(!d||d.blink>thr-.1)return;if(age>700)cal.s.push(d.f);if(age<1800||cal.s.length<8)return;
+var gx=median(cal.s.map(function(f){return f[0]})),gy=median(cal.s.map(function(f){return f[1]}));
+var keep=cal.s.slice().sort(function(a,b){return Math.hypot(a[0]-gx,a[1]-gy)-Math.hypot(b[0]-gx,b[1]-gy)}).slice(0,Math.ceil(cal.s.length*.75));
+if(test){var o=cal.model(keep[0]);cal.err.push(Math.hypot((o[0]-p[0])*innerWidth,(o[1]-p[1])*innerHeight))}
+keep.forEach(function(f){cal.X.push(f);cal.Y.push(p)});cal.s=[];cal.i++;cal.t=now;
+if(cal.i===13)cal.model=train(cal.X,cal.Y);if(cal.i<16)return;
+var e=Math.round(cal.err.reduce(function(a,b){return a+b},0)/3);W=train(cal.X,cal.Y);cal=null;fx=fy=null;$("veil").hidden=$("big").hidden=$("dot").hidden=$("msg").hidden=true;$("ptr").hidden=false;
+es("On. Typical miss about "+e+" px"+(e>160?". Add light and recalibrate.":". Blink slowly to click."))}
+/* One Euro filter: steady when you stare, quick when you jump */
+function euro(){var x=null,dx=0,t=0;return function(v,now){if(x===null){x=v;t=now;return v}var h=Math.max(.001,(now-t)/1000);t=now;function a(c){return 1/(1+1/(6.283*c*h))}dx+=a(1)*((v-x)/h-dx);return x+=a(.5+.004*Math.abs(dx))*(v-x)}}
 var SEL="button,summary,a[href],label";
 function nearest(x,y){var best=null,bd=60;document.querySelectorAll(SEL).forEach(function(e){var r=e.getBoundingClientRect();if(!r.width||e.disabled)return;var d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));
 if(d<bd){var h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);if(h&&(e===h||e.contains(h))){bd=d;best=e}}});return best}
 function press(e){if(e.tagName==="A"){var w=window.open(e.href,"_blank");if(w)w.opener=null;else es("Allow pop-ups for this site to open links by blinking.")}else e.click()}
 function move(d,now){
-if(d.blink>.45){if(!shutAt)shutAt=now;$("ptr").classList.add("shut");return}
+if(d.blink>thr){if(!shutAt)shutAt=now;$("ptr").classList.add("shut");return}
 if(shutAt){var held=now-shutAt;shutAt=0;$("ptr").classList.remove("shut");if(held>350&&held<1500&&now-lastClick>900&&aim){lastClick=now;press(aim)}return}
-if(d.blink>.3)return;
-var o=W.map(function(w){return w.reduce(function(a,v,i){return a+v*d.f[i]},0)}),x=Math.max(0,Math.min(innerWidth-1,o[0]*innerWidth)),y=Math.max(0,Math.min(innerHeight-1,o[1]*innerHeight)),k=Math.min(.35,.06+Math.hypot(x-px,y-py)/1500);
-px+=(x-px)*k;py+=(y-py)*k;$("ptr").style.translate=px+"px "+py+"px";setAim(nearest(px,py))}
+if(d.blink>thr-.15)return;
+if(!fx){fx=euro();fy=euro()}var o=W(d.f);px=fx(Math.max(0,Math.min(innerWidth-1,o[0]*innerWidth)),now);py=fy(Math.max(0,Math.min(innerHeight-1,o[1]*innerHeight)),now);$("ptr").style.translate=px+"px "+py+"px";setAim(nearest(px,py))}
 function loop(id){if(id!==run)return;var v=$("cam"),now=performance.now();
-if(v.readyState>1&&v.currentTime!==lastT){lastT=v.currentTime;var r=lm.detectForVideo(v,now),d=r.faceLandmarks.length?features(r):null;if(cal)calStep(d,now);else if(W&&d)move(d,now);else shutAt=0}
+if(v.readyState>1&&v.currentTime!==lastT){lastT=v.currentTime;var r=lm.detectForVideo(v,now),d=r.faceLandmarks.length?features(r):null;if(d)zoom(d.m);if(cal)calStep(d,now);else if(W&&d)move(d,now);else shutAt=0}
 requestAnimationFrame(function(){loop(id)})}
 setInterval(function(){if(on&&window.frameElement&&window.frameElement.style.display==="none")eyeStop()},700);
 }
